@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Drain — Ciliwung EcoFlow | Eco Competition 2026</title>
+    <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (r128) for 3D River & Prototype Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Anime.js (v3.2.1) for Micro-Interactions & Telemetry Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        daylight: {
+                            bg: '#F7FAF7',
+                            surface: '#FFFFFF',
+                            subtle: '#EDF4EE',
+                            border: '#D5E3D8',
+                            ink: '#13241B',
+                            muted: '#4C6356',
+                            emerald: '#15803D',
+                            teal: '#0E7490',
+                            amber: '#B45309',
+                        },
+                        night: {
+                            bg: '#09110E',
+                            surface: '#101C17',
+                            subtle: '#172821',
+                            border: '#253D33',
+                            ink: '#ECFDF5',
+                            muted: '#94B3A4',
+                            emerald: '#34D399',
+                            teal: '#38BDF8',
+                            amber: '#FBBF24',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom Editorial & Technical Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(21, 128, 61, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(21, 128, 61, 0.55);
+        }
+
+        /* Subtle Blueprint Grid Texture */
+        .blueprint-grid {
+            background-size: 32px 32px;
+            background-image: 
+                linear-gradient(to right, rgba(21, 128, 61, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(21, 128, 61, 0.055) 1px, transparent 1px);
+        }
+        .dark .blueprint-grid {
+            background-image: 
+                linear-gradient(to right, rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(52, 211, 153, 0.06) 1px, transparent 1px);
+        }
+
+        /* 3D Canvas Container */
+        #ciliwung-3d-wrapper {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: pan-y;
+        }
+        #ciliwung-3d-wrapper:active {
+            cursor: grabbing;
+        }
+        @media (min-width: 1024px) {
+            #ciliwung-3d-wrapper {
+                height: 510px;
+            }
+        }
+        #ciliwung-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].eco-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #D5E3D8;
+            outline: none;
+        }
+        .dark input[type="range"].eco-slider {
+            background: #253D33;
+        }
+        input[type="range"].eco-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0E7490;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(14, 116, 144, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .dark input[type="range"].eco-slider::-webkit-slider-thumb {
+            background: #38BDF8;
+            border-color: #09110E;
+        }
+        input[type="range"].eco-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="bg-daylight-bg text-daylight-ink dark:bg-night-bg dark:text-night-ink font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-800 dark:selection:text-emerald-200 transition-colors duration-300 blueprint-grid">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-daylight-bg/85 dark:bg-night-bg/85 border-b border-daylight-border dark:border-night-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <a href="#top" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-xl bg-daylight-emerald dark:bg-emerald-500 text-white dark:text-slate-950 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold tracking-tight text-base sm:text-lg">Bio Drain</span>
+                        <span class="hidden sm:inline-block font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-daylight-subtle dark:bg-night-subtle text-daylight-emerald dark:text-night-emerald border border-daylight-border dark:border-night-border">
+                            Ciliwung EcoFlow
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-daylight-muted dark:text-night-muted leading-none mt-0.5">
+                        SMK Wikrama Kota Bogor • Eco Competition 2026
+                    </p>
+                </div>
+            </a>
+
+            <!-- Desktop Section Nav -->
+            <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-daylight-muted dark:text-night-muted">
+                <a href="#simulasi-3d" class="nav-pill px-3 py-1.5 rounded-lg hover:text-daylight-ink dark:hover:text-white hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">3D Simulasi</a>
+                <a href="#analisis-masalah" class="nav-pill px-3 py-1.5 rounded-lg hover:text-daylight-ink dark:hover:text-white hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">Analisis Masalah</a>
+                <a href="#inovasi-sdgs" class="nav-pill px-3 py-1.5 rounded-lg hover:text-daylight-ink dark:hover:text-white hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">Inovasi &amp; SDGs</a>
+                <a href="#program-risiko" class="nav-pill px-3 py-1.5 rounded-lg hover:text-daylight-ink dark:hover:text-white hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">Desain Program &amp; Risiko</a>
+                <a href="#tim-skala" class="nav-pill px-3 py-1.5 rounded-lg hover:text-daylight-ink dark:hover:text-white hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">Tim &amp; Skala</a>
+            </nav>
+
+            <!-- Theme Toggle & Mobile Menu Button -->
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" type="button" aria-label="Ganti Tema Tampilan" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-mono font-medium bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border hover:border-daylight-emerald dark:hover:border-night-emerald transition-all shadow-xs">
+                    <span id="theme-icon">☀️</span>
+                    <span id="theme-label" class="hidden sm:inline">Riverbank Daylight</span>
+                </button>
+                <button id="mobile-menu-btn" type="button" aria-label="Menu Navigasi" class="lg:hidden p-2 rounded-xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-daylight-border dark:border-night-border bg-daylight-surface dark:bg-night-surface px-4 py-3 space-y-1 text-sm">
+            <a href="#simulasi-3d" class="block px-3 py-2 rounded-lg hover:bg-daylight-subtle dark:hover:bg-night-subtle">1. Simulasi 3D Ciliwung EcoFlow</a>
+            <a href="#analisis-masalah" class="block px-3 py-2 rounded-lg hover:bg-daylight-subtle dark:hover:bg-night-subtle">2. Analisis Masalah &amp; Problem Tree</a>
+            <a href="#inovasi-sdgs" class="block px-3 py-2 rounded-lg hover:bg-daylight-subtle dark:hover:bg-night-subtle">3. Kebaruan Inovasi &amp; Poin SDGs</a>
+            <a href="#program-risiko" class="block px-3 py-2 rounded-lg hover:bg-daylight-subtle dark:hover:bg-night-subtle">4. SMART Objective, RAB &amp; Mitigasi</a>
+            <a href="#tim-skala" class="block px-3 py-2 rounded-lg hover:bg-daylight-subtle dark:hover:bg-night-subtle">5. Scale-Up, Pustaka &amp; Identitas Tim</a>
+        </div>
+    </header>
+
+    <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 space-y-20">
+
+        <!-- HERO SECTION: EDITORIAL STATEMENT + PROPOSAL METADATA -->
+        <section class="hero-stagger grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-8 space-y-5">
+                <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border text-xs font-mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-semibold text-daylight-emerald dark:text-night-emerald">PROPOSAL ECO COMPETITION 2026</span>
+                    <span class="text-daylight-muted dark:text-night-muted">• “Design Solutions, Shape the Future”</span>
+                </div>
+
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight">
+                    Penyaringan Sampah Berbasis <span class="italic text-daylight-emerald dark:text-night-emerald">AI Object Detection</span> &amp; Pembangkit <span class="italic text-daylight-teal dark:text-night-teal">Mini Hydro</span> Mandiri di Sungai Ciliwung.
+                </h1>
+
+                <p class="text-base sm:text-lg text-daylight-muted dark:text-night-muted max-w-3xl leading-relaxed">
+                    Mengintegrasikan <strong class="text-daylight-ink dark:text-white font-semibold">BioDrain Smart System</strong> (penyaring fisik sampah padat &amp; kamera <em>AI object detection</em>) dengan <strong class="text-daylight-ink dark:text-white font-semibold">Mini Hydro Power Generator</strong> (pembangkit listrik kincir air skala kecil) pada segmen berbatu <strong class="text-daylight-ink dark:text-white font-semibold">Sungai Ciliwung, Katulampa–Tajur, Kota Bogor</strong>.
+                </p>
+
+                <!-- 3 Kategori Tema Badges -->
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/10 text-daylight-emerald dark:text-night-emerald border border-emerald-500/25">
+                        🌿 Pelestarian Lingkungan &amp; Ekosistem
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/10 text-daylight-teal dark:text-night-teal border border-cyan-500/25">
+                        ⚡ Pemanfaatan Energi Ramah Lingkungan
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/10 text-daylight-amber dark:text-night-amber border border-amber-500/25">
+                        🛡️ Adaptasi Perubahan Iklim
+                    </span>
+                </div>
+            </div>
+
+            <!-- Compact Proposal Dossier Card -->
+            <aside class="lg:col-span-4 rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-daylight-border dark:border-night-border pb-3">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-wider text-daylight-muted dark:text-night-muted">Identitas Dokumen</p>
+                        <h2 class="font-bold text-base">Ciliwung EcoFlow</h2>
+                    </div>
+                    <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-daylight-subtle dark:bg-night-subtle text-daylight-emerald dark:text-night-emerald font-semibold">
+                        Pilot 2026
+                    </span>
+                </div>
+
+                <dl class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-2.5 rounded-xl bg-daylight-subtle/70 dark:bg-night-subtle/70">
+                        <dt class="font-mono text-[10px] uppercase text-daylight-muted dark:text-night-muted">Lokasi Uji</dt>
+                        <dd class="font-semibold mt-0.5">Katulampa–Tajur, Bogor</dd>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-daylight-subtle/70 dark:bg-night-subtle/70">
+                        <dt class="font-mono text-[10px] uppercase text-daylight-muted dark:text-night-muted">Penerima Manfaat</dt>
+                        <dd class="font-semibold mt-0.5">100–200 Warga &amp; Satgas</dd>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-daylight-subtle/70 dark:bg-night-subtle/70">
+                        <dt class="font-mono text-[10px] uppercase text-daylight-muted dark:text-night-muted">Target SDGs</dt>
+                        <dd class="font-mono font-semibold mt-0.5 text-daylight-teal dark:text-night-teal">SDG 6, 7, 11, 13</dd>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-daylight-subtle/70 dark:bg-night-subtle/70">
+                        <dt class="font-mono text-[10px] uppercase text-daylight-muted dark:text-night-muted">Estimasi Anggaran</dt>
+                        <dd class="font-mono font-semibold mt-0.5 text-daylight-amber dark:text-night-amber">Rp 2.450.000</dd>
+                    </div>
+                </dl>
+
+                <div class="pt-1 flex flex-col sm:flex-row lg:flex-col gap-2">
+                    <a href="#simulasi-3d" class="w-full py-2.5 px-4 rounded-xl bg-daylight-emerald hover:bg-emerald-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold text-xs text-center transition-colors shadow-xs">
+                        Jalankan Simulasi 3D Prototipe ↓
+                    </a>
+                </div>
+            </aside>
+        </section>
+
+        <!-- SECTION 1: INTERACTIVE 3D DIGITAL TWIN (THREE.JS + ANIME.JS) -->
+        <section id="simulasi-3d" class="space-y-6 scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-daylight-emerald dark:text-night-emerald font-semibold">
+                        01 / Simulasi Interaktif 3D WebGL
+                    </p>
+                    <h2 class="font-serif text-3xl sm:text-4xl mt-1">
+                        Diorama 3D Sungai Ciliwung &amp; Prototipe Ciliwung EcoFlow
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted max-w-md">
+                    Uji langsung bagaimana aliran Sungai Ciliwung memutar kincir <strong>Mini Hydro</strong> sekaligus menyaring dan mengklasifikasikan sampah <strong>Organik &amp; Anorganik</strong> secara real-time.
+                </p>
+            </div>
+
+            <!-- Main 3D Viewport & Telemetry Control Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left 8 Columns: 3D Three.js Interactive River Canvas -->
+                <div class="lg:col-span-8 flex flex-col justify-between rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-3 sm:p-4 shadow-sm">
+                    <div id="ciliwung-3d-wrapper" class="border border-daylight-border dark:border-night-border shadow-inner">
+                        <canvas id="ciliwung-canvas"></canvas>
+
+                        <!-- Top-Left Camera Hint Overlay -->
+                        <div class="absolute top-3 left-3 z-10 pointer-events-none max-w-[230px] sm:max-w-xs rounded-xl bg-white/85 dark:bg-slate-950/80 backdrop-blur-md border border-daylight-border dark:border-night-border px-3 py-2 text-[11px]">
+                            <p class="font-mono font-semibold text-daylight-emerald dark:text-night-emerald">3D DIGITAL TWIN • KATULAMPA</p>
+                            <p class="text-daylight-muted dark:text-night-muted leading-snug mt-0.5">
+                                Seret untuk memutar sudut pandang, gulir untuk zoom. Amati kincir air &amp; jaring penyaring bekerja.
+                            </p>
+                        </div>
+
+                        <!-- Top-Right Live AI Detection HUD -->
+                        <div id="ai-hud-badge" class="absolute top-3 right-3 z-10 pointer-events-none rounded-xl bg-slate-950/85 text-white backdrop-blur-md border border-emerald-500/40 px-3 py-2 text-[11px] font-mono shadow-lg">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span class="text-emerald-300 font-semibold">AI OBJECT DETECTION</span>
+                            </div>
+                            <p id="ai-hud-status" class="text-slate-200 mt-0.5">Memindai aliran permukaan...</p>
+                        </div>
+
+                        <!-- Bottom Camera View Presets & Legend Bar -->
+                        <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5 bg-white/90 dark:bg-slate-950/85 backdrop-blur-md p-1.5 rounded-xl border border-daylight-border dark:border-night-border">
+                                <button type="button" data-cam="overview" class="cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-daylight-emerald text-white dark:bg-emerald-500 dark:text-slate-950 transition-colors">
+                                    Overview Koridor
+                                </button>
+                                <button type="button" data-cam="biodrain" class="cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">
+                                    BioDrain AI Vision
+                                </button>
+                                <button type="button" data-cam="hydro" class="cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">
+                                    Turbin Mini Hydro
+                                </button>
+                                <button type="button" data-cam="top" class="cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors">
+                                    Tampak Atas
+                                </button>
+                            </div>
+
+                            <div class="hidden sm:flex items-center gap-3 bg-white/90 dark:bg-slate-950/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-daylight-border dark:border-night-border text-[11px] font-mono">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>IP65 AI Cam</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>Kincir Undershot</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Spawn & River Control Deck Below 3D Viewport -->
+                    <div class="mt-3 p-4 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80 border border-daylight-border dark:border-night-border space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                            <!-- Debris Spawner & Dual Extraction Controls (7 cols) -->
+                            <div class="md:col-span-7 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold">
+                                        <span class="px-2 py-0.5 rounded bg-amber-500/15 text-daylight-amber dark:text-night-amber">
+                                            Jaring Miring: <strong id="net-count-badge">0/8</strong>
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-daylight-teal dark:text-night-teal">
+                                            Kotak Kanan: <strong id="box-count-badge">0/6</strong>
+                                        </span>
+                                    </div>
+                                    <button id="auto-stream-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-white dark:bg-night-surface border border-emerald-500 text-daylight-emerald dark:text-night-emerald transition-colors">
+                                        <span id="auto-stream-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                        <span id="auto-stream-text">Auto-Stream: ON</span>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="clean-net-btn" type="button" class="py-1.5 px-2.5 rounded-xl text-[11px] font-mono font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+                                        <span>⚙️</span>
+                                        <span>Tarik Jaring Miring</span>
+                                    </button>
+                                    <button id="lift-box-btn" type="button" class="py-1.5 px-2.5 rounded-xl text-[11px] font-mono font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+                                        <span>👷</span>
+                                        <span>Angkat Kotak Kanan</span>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <button id="spawn-organic-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-daylight-emerald hover:bg-emerald-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+                                        <span>🍃</span>
+                                        <span>+ Sampah Organik</span>
+                                    </button>
+                                    <button id="spawn-inorganic-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-daylight-teal hover:bg-cyan-800 dark:bg-cyan-500 dark:hover:bg-cyan-400 text-white dark:text-slate-950 shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+                                        <span>🧴</span>
+                                        <span>+ Sampah Anorganik</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Katulampa River Flow Slider (5 cols) -->
+                            <div class="md:col-span-5 space-y-2">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold">Debit Air Katulampa</span>
+                                    <span id="flow-rate-label" class="font-mono font-bold text-daylight-teal dark:text-night-teal">18.5 m³/s</span>
+                                </div>
+                                <input id="flow-slider" type="range" min="5" max="50" step="0.5" value="18.5" class="eco-slider w-full">
+                                <div class="flex justify-between font-mono text-[10px] text-daylight-muted dark:text-night-muted">
+                                    <span>5 m³/s (Kemarau)</span>
+                                    <span id="katulampa-status-tag" class="text-daylight-emerald dark:text-night-emerald font-semibold">Siaga 4 • TMA 65 cm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 4 Columns: Live Telemetry & AI Classification Counters -->
+                <div class="lg:col-span-4 flex flex-col gap-4">
+                    <!-- Mini Hydro Telemetry Card -->
+                    <div class="rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-daylight-teal dark:text-night-teal font-semibold">Mini Hydro Power Generator</span>
+                                <h3 class="font-bold text-base">Telemetri Energi Mikrohidro</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold bg-cyan-500/10 text-daylight-teal dark:text-night-teal border border-cyan-500/20">
+                                AKTIF
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="p-3 rounded-2xl bg-daylight-subtle dark:bg-night-subtle border border-daylight-border/60 dark:border-night-border/60">
+                                <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted">Tegangan</p>
+                                <p id="hydro-voltage" class="font-mono text-lg font-bold text-daylight-teal dark:text-night-teal mt-0.5">13.8 V</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-daylight-subtle dark:bg-night-subtle border border-daylight-border/60 dark:border-night-border/60">
+                                <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted">Daya Output</p>
+                                <p id="hydro-power" class="font-mono text-lg font-bold text-daylight-emerald dark:text-night-emerald mt-0.5">48.5 W</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-daylight-subtle dark:bg-night-subtle border border-daylight-border/60 dark:border-night-border/60">
+                                <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted">Est. Harian</p>
+                                <p id="hydro-kwh" class="font-mono text-lg font-bold text-daylight-amber dark:text-night-amber mt-0.5">1.16 kWh</p>
+                            </div>
+                        </div>
+
+                        <!-- Battery Buffer Bar (Mitigation 4) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-daylight-muted dark:text-night-muted">Penyangga Battery Pack</span>
+                                <span id="battery-status" class="font-semibold text-daylight-emerald dark:text-night-emerald">82% • Stabil 12V DC</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-daylight-subtle dark:bg-night-subtle overflow-hidden">
+                                <div id="battery-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-300" style="width: 82%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BioDrain AI Classification Card -->
+                    <div class="flex-1 rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-mono text-[10px] uppercase tracking-wider text-daylight-emerald dark:text-night-emerald font-semibold">BioDrain Smart System</span>
+                                    <h3 class="font-bold text-base">Klasifikasi Sampah AI Vision</h3>
+                                </div>
+                                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-daylight-emerald dark:text-night-emerald font-semibold">
+                                    Akurasi ≥85%
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-2xl bg-emerald-500/8 border border-emerald-500/25">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-semibold text-daylight-emerald dark:text-night-emerald">ORGANIK</span>
+                                        <span id="organic-pct" class="font-mono text-xs text-daylight-muted dark:text-night-muted">58%</span>
+                                    </div>
+                                    <p id="organic-count" class="font-mono text-2xl font-bold mt-1">14</p>
+                                    <p class="text-[11px] text-daylight-muted dark:text-night-muted mt-0.5">Daun, ranting, sisa organik</p>
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-cyan-500/8 border border-cyan-500/25">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-semibold text-daylight-teal dark:text-night-teal">ANORGANIK</span>
+                                        <span id="inorganic-pct" class="font-mono text-xs text-daylight-muted dark:text-night-muted">42%</span>
+                                    </div>
+                                    <p id="inorganic-count" class="font-mono text-2xl font-bold mt-1">10</p>
+                                    <p class="text-[11px] text-daylight-muted dark:text-night-muted mt-0.5">Botol PET, kemasan, styrofoam</p>
+                                </div>
+                            </div>
+
+                            <!-- Composition Progress Bar -->
+                            <div class="w-full h-2.5 rounded-full bg-cyan-500/25 overflow-hidden flex">
+                                <div id="comp-organic-bar" class="h-full bg-daylight-emerald dark:bg-emerald-400 transition-all duration-500" style="width: 58%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Live AI Detection Log Feed -->
+                        <div class="space-y-2 pt-2 border-t border-daylight-border dark:border-night-border">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-daylight-muted dark:text-night-muted">Log Deteksi Kamera IP65</span>
+                                <button id="reset-log-btn" type="button" class="font-mono text-[10px] text-daylight-muted hover:text-daylight-ink dark:hover:text-white underline">Bersihkan</button>
+                            </div>
+                            <ul id="ai-log-list" class="space-y-1.5 max-h-32 overflow-y-auto pr-1 font-mono text-[11px]">
+                                <li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-daylight-subtle dark:bg-night-subtle">
+                                    <span><strong class="text-daylight-emerald dark:text-night-emerald">[ORGANIK]</strong> Ranting &amp; Dedaunan</span>
+                                    <span class="text-daylight-muted dark:text-night-muted">Conf 92%</span>
+                                </li>
+                                <li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-daylight-subtle dark:bg-night-subtle">
+                                    <span><strong class="text-daylight-teal dark:text-night-teal">[ANORGANIK]</strong> Botol Plastik PET</span>
+                                    <span class="text-daylight-muted dark:text-night-muted">Conf 89%</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ANALISIS MASALAH, FAKTA EMPIRIS & INTERACTIVE PROBLEM TREE -->
+        <section id="analisis-masalah" class="space-y-8 scroll-mt-24">
+            <div class="max-w-3xl">
+                <p class="font-mono text-xs uppercase tracking-widest text-daylight-emerald dark:text-night-emerald font-semibold">
+                    02 / Analisis Masalah &amp; Kondisi Lapangan
+                </p>
+                <h2 class="font-serif text-3xl sm:text-4xl mt-1">
+                    Tantangan Ekosistem DAS Ciliwung Segmen Katulampa–Tajur
+                </h2>
+                <p class="text-sm sm:text-base text-daylight-muted dark:text-night-muted mt-2 leading-relaxed">
+                    Aliran Sungai Ciliwung di kawasan Katulampa–Tajur memiliki kontur berbatu dengan arus deras sepanjang tahun dan dikelilingi permukiman padat tanpa instalasi sambungan listrik di area bantaran sungai.
+                </p>
+            </div>
+
+            <!-- Empirical Data Cards (SIPSN KLHK & BBWSCC) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <article class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-daylight-emerald dark:text-night-emerald">SIPSN KLHK &amp; DLH</span>
+                        <span class="text-xl">📊</span>
+                    </div>
+                    <h3 class="font-mono text-3xl font-bold tracking-tight">600–700 <span class="text-base font-normal text-daylight-muted dark:text-night-muted">ton/hari</span></h3>
+                    <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Timbulan sampah harian di Kota Bogor didominasi oleh <strong>sampah organik/sisa makanan (55–60%)</strong> dan <strong>sampah plastik/anorganik (15–20%)</strong> yang sebagian hanyut melalui saluran drainase ke badan sungai.
+                    </p>
+                </article>
+
+                <article class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-cyan-500/10 text-daylight-teal dark:text-night-teal">BBWSCC PUPR</span>
+                        <span class="text-xl">🌊</span>
+                    </div>
+                    <h3 class="font-mono text-3xl font-bold tracking-tight">50 – &gt;200 <span class="text-base font-normal text-daylight-muted dark:text-night-muted">cm TMA</span></h3>
+                    <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Bendung Katulampa mengalir sepanjang tahun dengan lonjakan debit drastis saat musim hujan (<strong>Siaga 4 hingga Siaga 1</strong>) yang membawa akumulasi sampah hanyutan dari hulu Puncak ke hilir Depok &amp; Jakarta.
+                    </p>
+                </article>
+
+                <article class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-daylight-amber dark:text-night-amber">OBSERVASI 2026</span>
+                        <span class="text-xl">🔍</span>
+                    </div>
+                    <h3 class="font-mono text-3xl font-bold tracking-tight">0 <span class="text-base font-normal text-daylight-muted dark:text-night-muted">unit terpadu</span></h3>
+                    <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Pengangkatan sampah masih dilakukan secara <strong>manual</strong> oleh Satgas Naturalisasi Ciliwung &amp; DLH. Belum tersedia alat penyaring otomatis berkamera <em>object detection</em> yang bertenaga mikrohidro mandiri.
+                    </p>
+                </article>
+            </div>
+
+            <!-- Interactive Problem Tree Explorer -->
+            <div class="rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-daylight-border dark:border-night-border pb-4">
+                    <div>
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-daylight-amber dark:text-night-amber font-semibold">Metode Analisis: Problem Tree</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl">Pohon Masalah Pengelolaan Sungai Ciliwung</h3>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" data-tree="all" class="tree-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-daylight-emerald text-white dark:bg-emerald-500 dark:text-slate-950">Semua Lapisan</button>
+                        <button type="button" data-tree="causes" class="tree-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle">Akar Penyebab</button>
+                        <button type="button" data-tree="effects" class="tree-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle">Dampak &amp; Rumusan</button>
+                    </div>
+                </div>
+
+                <!-- 3-Tier Problem Tree Diagram -->
+                <div class="space-y-4">
+                    <!-- Tier 1: Dampak (Branches) -->
+                    <div id="tree-effects" class="grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-300">
+                        <div class="p-4 rounded-2xl bg-amber-500/8 border border-amber-500/25">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-amber dark:text-night-amber">Dampak Ekologis</span>
+                            <p class="text-xs sm:text-sm font-semibold mt-1">Penumpukan Sampah Padat &amp; Emisi Metana</p>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1">Sampah organik membusuk memicu gas metana, sementara plastik mencemari badan air hingga hilir.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-500/8 border border-amber-500/25">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-amber dark:text-night-amber">Dampak Hidrologis</span>
+                            <p class="text-xs sm:text-sm font-semibold mt-1">Penyumbatan Saluran &amp; Risiko Luapan Banjir</p>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1">Hambatan sampah pada penyempitan sungai meningkatkan risiko luapan saat curah hujan tinggi.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-500/8 border border-amber-500/25">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-amber dark:text-night-amber">Dampak Teknis &amp; Energi</span>
+                            <p class="text-xs sm:text-sm font-semibold mt-1">Nihil Data Terukur &amp; Energi Terbuang</p>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1">Tidak ada rekam data komposisi sampah dan potensi energi kinetik arus Ciliwung belum dimanfaatkan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tier 2: Core Problem (Trunk) -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-daylight-ink text-white dark:bg-emerald-950/90 dark:border dark:border-emerald-500/40 text-center shadow-sm">
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-emerald-300">MASALAH UTAMA (CORE PROBLEM)</span>
+                        <p class="font-serif text-xl sm:text-2xl mt-1">
+                            Belum Optimalnya Penyaringan &amp; Pemantauan Sampah Otomatis serta Belum Termanfaatkan Energi Aliran Sungai Ciliwung di Kawasan Katulampa–Tajur
+                        </p>
+                    </div>
+
+                    <!-- Tier 3: Root Causes (Roots) -->
+                    <div id="tree-causes" class="grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-300">
+                        <div class="p-4 rounded-2xl bg-daylight-subtle dark:bg-night-subtle border border-daylight-border dark:border-night-border">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-emerald dark:text-night-emerald">Akar Masalah 01</span>
+                            <p class="text-xs sm:text-sm font-semibold mt-1">Perilaku Pembuangan Sampah ke Drainase</p>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1">Sebagian warga bantaran masih membuang limbah rumah tangga ke saluran anak air yang bermuara ke Ciliwung.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-daylight-subtle dark:bg-night-subtle border border-daylight-border dark:border-night-border">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-emerald dark:text-night-emerald">Akar Masalah 02</span>
+                            <p class="text-xs sm:text-sm font-semibold mt-1">Keterbatasan Alat Penyaring &amp; Klasifikasi AI</p>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1">Penanganan masih mengandalkan tenaga manual tanpa pencatatan real-time jenis organik dan anorganik.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-daylight-subtle dark:bg-night-subtle border border-daylight-border dark:border-night-border">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-emerald dark:text-night-emerald">Akar Masalah 03</span>
+                            <p class="text-xs sm:text-sm font-semibold mt-1">Ketiadaan Suplai Listrik Mandiri di Bantaran</p>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1">Area tepi sungai merupakan ruang terbuka jauh dari jaringan listrik untuk menyalakan kamera &amp; sensor IoT.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: KEBARUAN INOVASI & KONTRIBUSI SDGs -->
+        <section id="inovasi-sdgs" class="space-y-10 scroll-mt-24">
+            <div class="max-w-3xl">
+                <p class="font-mono text-xs uppercase tracking-widest text-daylight-teal dark:text-night-teal font-semibold">
+                    03 / Nilai Kebaruan &amp; Dampak Berkelanjutan
+                </p>
+                <h2 class="font-serif text-3xl sm:text-4xl mt-1">
+                    5 Pilar Kebaruan Ciliwung EcoFlow &amp; Keselarasan SDGs
+                </h2>
+            </div>
+
+            <!-- 5 Innovation Value Pillars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2.5">
+                    <span class="inline-block font-mono text-xs font-bold text-daylight-emerald dark:text-night-emerald">01 • METODE</span>
+                    <h3 class="font-bold text-sm">Penyaringan + Pencatatan AI</h3>
+                    <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Menggabungkan penyaringan fisik dengan kamera pemantau sehingga sampah tidak hanya dikumpulkan, tetapi juga tercatat komposisinya.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2.5">
+                    <span class="inline-block font-mono text-xs font-bold text-daylight-teal dark:text-night-teal">02 • TEKNOLOGI</span>
+                    <h3 class="font-bold text-sm">Dual-System Terintegrasi</h3>
+                    <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Sinergi <em>BioDrain Smart System</em> (kamera <em>object detection</em>) dengan <em>Mini Hydro Power Generator</em> (kincir air + generator listrik).
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2.5">
+                    <span class="inline-block font-mono text-xs font-bold text-daylight-amber dark:text-night-amber">03 • MODEL BISNIS</span>
+                    <h3 class="font-bold text-sm">Sirkular Kompos &amp; Bank Sampah</h3>
+                    <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Sampah organik diolah menjadi kompos, sedangkan sampah anorganik bernilai jual disalurkan ke bank sampah setempat.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2.5">
+                    <span class="inline-block font-mono text-xs font-bold text-daylight-emerald dark:text-night-emerald">04 • PEMBERDAYAAN</span>
+                    <h3 class="font-bold text-sm">Partisipasi Warga Bantaran</h3>
+                    <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Melibatkan warga sekitar dan petugas kebersihan dalam pemantauan data, pembersihan jaring, dan perawatan berkala alat.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2.5 sm:col-span-2 lg:col-span-1">
+                    <span class="inline-block font-mono text-xs font-bold text-daylight-teal dark:text-night-teal">05 • KOLABORASI</span>
+                    <h3 class="font-bold text-sm">Ekosistem Pentahelix</h3>
+                    <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                        Menghubungkan SMK Wikrama Bogor, DLH Kota Bogor, RT/RW Katulampa, komunitas peduli sungai, dan mitra swasta/CSR.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4 SDGs Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-2xl bg-sky-500 text-white font-mono font-bold text-lg flex items-center justify-center shadow-xs">
+                        06
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-bold text-base">SDG 6 — Air Bersih dan Sanitasi Layak</h3>
+                        <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Meningkatkan kualitas air Sungai Ciliwung dengan menyaring limbah padat organik maupun anorganik secara fisik dan memantau volumenya di saluran anak air Katulampa–Tajur.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-500 text-white font-mono font-bold text-lg flex items-center justify-center shadow-xs">
+                        07
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-bold text-base">SDG 7 — Energi Bersih dan Terjangkau</h3>
+                        <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Memanfaatkan energi gerak aliran Ciliwung yang mengalir sepanjang tahun melalui kincir air <em>Mini Hydro</em> untuk menyuplai daya perangkat pemantauan secara mandiri.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-2xl bg-orange-500 text-white font-mono font-bold text-lg flex items-center justify-center shadow-xs">
+                        11
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-bold text-base">SDG 11 — Kota dan Permukiman Berkelanjutan</h3>
+                        <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Mencegah penyumbatan saluran drainase di permukiman padat tepi sungai Kota Bogor sekaligus membangun tata kelola lingkungan berbasis partisipasi warga.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-600 text-white font-mono font-bold text-lg flex items-center justify-center shadow-xs">
+                        13
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-bold text-base">SDG 13 — Penanganan Perubahan Iklim</h3>
+                        <p class="text-xs sm:text-sm text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Mitigasi emisi gas metana dari penumpukan sampah organik di sungai serta adaptasi pengurangan risiko luapan banjir saat curah hujan ekstrem.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DESAIN PROGRAM (SMART), INDIKATOR, RAB & MITIGASI RISIKO -->
+        <section id="program-risiko" class="space-y-10 scroll-mt-24">
+            <div class="max-w-3xl">
+                <p class="font-mono text-xs uppercase tracking-widest text-daylight-emerald dark:text-night-emerald font-semibold">
+                    04 / Desain Program, Indikator &amp; Manajemen Risiko
+                </p>
+                <h2 class="font-serif text-3xl sm:text-4xl mt-1">
+                    Rancangan Implementasi Terukur di Katulampa–Tajur
+                </h2>
+            </div>
+
+            <!-- Interactive Tab Switcher for Program Design -->
+            <div class="rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 sm:p-8 space-y-6 shadow-sm">
+                <div class="flex flex-wrap gap-2 border-b border-daylight-border dark:border-night-border pb-4">
+                    <button type="button" data-tab="smart" class="program-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-daylight-emerald text-white dark:bg-emerald-500 dark:text-slate-950 transition-colors">
+                        SMART Objectives &amp; Indikator
+                    </button>
+                    <button type="button" data-tab="risiko" class="program-tab-btn px-4 py-2 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle hover:opacity-90 transition-colors">
+                        4 Mitigasi Risiko Lapangan
+                    </button>
+                    <button type="button" data-tab="rab" class="program-tab-btn px-4 py-2 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle hover:opacity-90 transition-colors">
+                        Estimasi Rencana Anggaran (RAB)
+                    </button>
+                    <button type="button" data-tab="sustainability" class="program-tab-btn px-4 py-2 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle hover:opacity-90 transition-colors">
+                        Sustainability Plan
+                    </button>
+                </div>
+
+                <!-- TAB 1: SMART & Indikator Keberhasilan -->
+                <div id="tab-smart" class="program-tab-panel space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                        <div class="p-4 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80">
+                            <span class="font-mono text-sm font-bold text-daylight-emerald dark:text-night-emerald">S — Specific</span>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1.5 leading-relaxed">
+                                Membangun &amp; menguji 1 unit <em>BioDrain Smart System</em> terintegrasi 1 unit <em>Mini Hydro Power Generator</em> di Katulampa–Tajur bersama warga &amp; petugas kebersihan.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80">
+                            <span class="font-mono text-sm font-bold text-daylight-teal dark:text-night-teal">M — Measurable</span>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1.5 leading-relaxed">
+                                Akurasi deteksi sampah ≥75%, keluaran tegangan &amp; daya listrik terukur multimeter, serta ≥30 peserta sosialisasi &amp; pendampingan teknis.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80">
+                            <span class="font-mono text-sm font-bold text-daylight-amber dark:text-night-amber">A — Achievable</span>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1.5 leading-relaxed">
+                                Skala <em>pilot testing</em> realistis dikerjakan tim pelajar SMK Wikrama Kota Bogor menggunakan komponen elektronik &amp; mekanik modular.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80">
+                            <span class="font-mono text-sm font-bold text-daylight-emerald dark:text-night-emerald">R — Relevant</span>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1.5 leading-relaxed">
+                                Menjawab langsung penumpukan sampah sungai yang selama ini ditangani manual sekaligus memanfaatkan arus Ciliwung sepanjang tahun.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80">
+                            <span class="font-mono text-sm font-bold text-daylight-teal dark:text-night-teal">T — Time Bound</span>
+                            <p class="text-xs text-daylight-muted dark:text-night-muted mt-1.5 leading-relaxed">
+                                Perancangan, perakitan, pengujian lapangan skala kecil, hingga pelaporan berjalan terjadwal sesuai linimasa Eco Competition 2026.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Indikator Keberhasilan Table -->
+                    <div class="overflow-x-auto rounded-2xl border border-daylight-border dark:border-night-border">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-daylight-subtle dark:bg-night-subtle font-mono text-[11px] uppercase">
+                                <tr>
+                                    <th class="p-3.5">No</th>
+                                    <th class="p-3.5">Indikator Keberhasilan</th>
+                                    <th class="p-3.5">Target Terukur</th>
+                                    <th class="p-3.5">Cara Ukur</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-daylight-border dark:divide-night-border">
+                                <tr>
+                                    <td class="p-3.5 font-mono font-bold">01</td>
+                                    <td class="p-3.5 font-semibold">Ketersediaan prototipe BioDrain Smart System</td>
+                                    <td class="p-3.5">Terpasang 1 unit penyaring sampah berkamera di Katulampa–Tajur</td>
+                                    <td class="p-3.5 text-daylight-muted dark:text-night-muted">Observasi fisik &amp; dokumentasi uji fungsi alat</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-mono font-bold">02</td>
+                                    <td class="p-3.5 font-semibold">Akurasi deteksi &amp; klasifikasi AI</td>
+                                    <td class="p-3.5 text-daylight-emerald dark:text-night-emerald font-semibold">Akurasi minimal 75% (Organik &amp; Anorganik)</td>
+                                    <td class="p-3.5 text-daylight-muted dark:text-night-muted">Perbandingan log kamera AI vs perhitungan manual</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-mono font-bold">03</td>
+                                    <td class="p-3.5 font-semibold">Keluaran listrik Mini Hydro Power Generator</td>
+                                    <td class="p-3.5 text-daylight-teal dark:text-night-teal font-semibold">1 unit kincir menghasilkan tegangan &amp; daya terukur</td>
+                                    <td class="p-3.5 text-daylight-muted dark:text-night-muted">Pengukuran multimeter digital di aliran Ciliwung</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-mono font-bold">04</td>
+                                    <td class="p-3.5 font-semibold">Keterlibatan masyarakat &amp; mitra lokal</td>
+                                    <td class="p-3.5 font-semibold">Minimal 30 perwakilan warga, petugas &amp; komunitas</td>
+                                    <td class="p-3.5 text-daylight-muted dark:text-night-muted">Daftar hadir, dokumentasi &amp; lembar evaluasi</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Mitigasi Risiko -->
+                <div id="tab-risiko" class="program-tab-panel hidden grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 border border-daylight-border dark:border-night-border space-y-2">
+                        <span class="font-mono text-xs font-bold text-daylight-amber dark:text-night-amber">RISIKO 01 • HIDROLOGI</span>
+                        <h4 class="font-bold text-sm">Kenaikan Debit Air Secara Tiba-Tiba</h4>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted"><strong>Dampak:</strong> Arus deras saat hujan hulu berisiko merusak atau menghanyutkan prototipe.</p>
+                        <p class="text-xs text-daylight-emerald dark:text-night-emerald"><strong>Mitigasi:</strong> Rangka penahan terikat kuat di tepi saluran anak air serta pemantauan status TMA Bendung Katulampa sebelum pengujian.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 border border-daylight-border dark:border-night-border space-y-2">
+                        <span class="font-mono text-xs font-bold text-daylight-amber dark:text-night-amber">RISIKO 02 • ELEKTRONIK</span>
+                        <h4 class="font-bold text-sm">Kerusakan Komponen Akibat Air &amp; Kelembapan</h4>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted"><strong>Dampak:</strong> Percikan air sungai berpotensi memicu korsleting pada kamera &amp; mikrokontroler.</p>
+                        <p class="text-xs text-daylight-emerald dark:text-night-emerald"><strong>Mitigasi:</strong> Kotak pelindung tahan air standar <strong>IP65 (waterproof enclosure)</strong> serta pelapis kedap air pada seluruh sambungan kabel.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 border border-daylight-border dark:border-night-border space-y-2">
+                        <span class="font-mono text-xs font-bold text-daylight-amber dark:text-night-amber">RISIKO 03 • MEKANIS</span>
+                        <h4 class="font-bold text-sm">Penumpukan Sampah Berlebih pada Jaring</h4>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted"><strong>Dampak:</strong> Volume sampah yang tertahan bersamaan dapat menyumbat aliran ke kincir.</p>
+                        <p class="text-xs text-daylight-emerald dark:text-night-emerald"><strong>Mitigasi:</strong> Sistem penarik jaring terpadu ke bak sampah serta jadwal pembersihan rutin bersama petugas kebersihan &amp; warga.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 border border-daylight-border dark:border-night-border space-y-2">
+                        <span class="font-mono text-xs font-bold text-daylight-amber dark:text-night-amber">RISIKO 04 • KELISTRIKAN</span>
+                        <h4 class="font-bold text-sm">Fluktuasi Kecepatan Arus Air</h4>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted"><strong>Dampak:</strong> Perubahan kecepatan arus membuat tegangan generator naik-turun.</p>
+                        <p class="text-xs text-daylight-emerald dark:text-night-emerald"><strong>Mitigasi:</strong> Penambahan modul <strong>voltage regulator</strong> dan <strong>battery pack</strong> penyimpan daya sebagai penyangga suplai listrik.</p>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Estimasi Anggaran (RAB Rp1.000.000 - Rp3.000.000) -->
+                <div id="tab-rab" class="program-tab-panel hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-daylight-muted dark:text-night-muted">
+                            Disusun sesuai rentang pendanaan Eco Competition 2026 (<strong>Rp 1.000.000 – Rp 3.000.000</strong>).
+                        </p>
+                        <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-emerald-500/10 text-daylight-emerald dark:text-night-emerald">
+                            Total Estimasi: Rp 2.450.000
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-daylight-border dark:border-night-border">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-daylight-subtle dark:bg-night-subtle font-mono text-[11px] uppercase">
+                                <tr>
+                                    <th class="p-3">No</th>
+                                    <th class="p-3">Komponen / Aktivitas</th>
+                                    <th class="p-3">Volume</th>
+                                    <th class="p-3 text-right">Harga Satuan</th>
+                                    <th class="p-3 text-right">Sub Total</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-daylight-border dark:divide-night-border font-mono text-xs">
+                                <tr>
+                                    <td class="p-3">1</td>
+                                    <td class="p-3 font-sans font-medium">Rangka Penahan &amp; Jaring Penyaring BioDrain (Besi Siku &amp; Kawat Galvanis)</td>
+                                    <td class="p-3">1 Paket</td>
+                                    <td class="p-3 text-right">Rp 650.000</td>
+                                    <td class="p-3 text-right font-semibold">Rp 650.000</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">2</td>
+                                    <td class="p-3 font-sans font-medium">Modul Kamera Vision, Mikrokontroler &amp; Enclosure Waterproof IP65</td>
+                                    <td class="p-3">1 Set</td>
+                                    <td class="p-3 text-right">Rp 750.000</td>
+                                    <td class="p-3 text-right font-semibold">Rp 750.000</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">3</td>
+                                    <td class="p-3 font-sans font-medium">Kincir Air Mini Hydro, Generator DC, Voltage Regulator &amp; Battery Pack</td>
+                                    <td class="p-3">1 Unit</td>
+                                    <td class="p-3 text-right">Rp 700.000</td>
+                                    <td class="p-3 text-right font-semibold">Rp 700.000</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">4</td>
+                                    <td class="p-3 font-sans font-medium">Sosialisasi Warga Bantaran, Logistik Uji Lapangan &amp; Dokumentasi</td>
+                                    <td class="p-3">1 Kegiatan</td>
+                                    <td class="p-3 text-right">Rp 350.000</td>
+                                    <td class="p-3 text-right font-semibold">Rp 350.000</td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="bg-daylight-subtle/80 dark:bg-night-subtle/80 font-mono text-xs font-bold">
+                                <tr>
+                                    <td colspan="4" class="p-3 text-right uppercase">Biaya Total Prototipe &amp; Implementasi</td>
+                                    <td class="p-3 text-right text-daylight-emerald dark:text-night-emerald">Rp 2.450.000</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Sustainability Plan -->
+                <div id="tab-sustainability" class="program-tab-panel hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 space-y-1.5">
+                        <span class="font-mono text-[11px] font-bold text-daylight-emerald dark:text-night-emerald">ASPEK MODEL BISNIS</span>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Kemitraan komunitas &amp; bank sampah: sampah organik diolah menjadi kompos, sampah anorganik bernilai ekonomi disalurkan ke bank sampah setempat.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 space-y-1.5">
+                        <span class="font-mono text-[11px] font-bold text-daylight-teal dark:text-night-teal">ASPEK PENDANAAN</span>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Pengajuan dukungan anggaran pemerintah daerah, program CSR perusahaan, sponsor, serta dana sosial produktif (<em>green zakat</em>) untuk pemeliharaan komponen.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-daylight-subtle/70 dark:bg-night-subtle/70 space-y-1.5">
+                        <span class="font-mono text-[11px] font-bold text-daylight-amber dark:text-night-amber">ASPEK KELEMBAGAAN &amp; REPLIKASI</span>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Kolaborasi SMK Wikrama Kota Bogor, Kelurahan Katulampa, dan DLH Kota Bogor untuk mereplikasi desain modular ke anak sungai lain berbasis IoT.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: POTENSI SCALE-UP, TIM PELAKSANA & DAFTAR PUSTAKA -->
+        <section id="tim-skala" class="space-y-10 scroll-mt-24">
+            <!-- Potensi Scale Up (4 Cards) -->
+            <div class="space-y-4">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-daylight-teal dark:text-night-teal font-semibold">
+                        05 / Potensi Scale-Up &amp; Replikasi
+                    </p>
+                    <h2 class="font-serif text-3xl sm:text-4xl mt-1">
+                        Pengembangan Jangka Panjang Ciliwung EcoFlow
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2">
+                        <span class="text-2xl">🗺️</span>
+                        <h3 class="font-bold text-sm">Diterapkan di Daerah Lain</h3>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Desain modular dapat diadaptasi pada saluran drainase perkotaan dan anak sungai padat penduduk di berbagai daerah di Indonesia.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2">
+                        <span class="text-2xl">⚡</span>
+                        <h3 class="font-bold text-sm">Diperbesar Skalanya</h3>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Kapasitas turbin Mini Hydro dapat ditingkatkan untuk menyuplai Penerangan Jalan Umum (PJU) bantaran serta integrasi dashboard IoT real-time.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2">
+                        <span class="text-2xl">🌱</span>
+                        <h3 class="font-bold text-sm">Program Taman Zakat (Green Zakat)</h3>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Selaras dengan pendayagunaan zakat produktif berbasis ekologi untuk menjaga sungai sekaligus memberdayakan ekonomi petugas &amp; warga.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-5 space-y-2">
+                        <span class="text-2xl">🏢</span>
+                        <h3 class="font-bold text-sm">Program CSR &amp; ESG Perusahaan</h3>
+                        <p class="text-xs text-daylight-muted dark:text-night-muted leading-relaxed">
+                            Mitra strategis bagi perusahaan dalam pengadaan unit Bio Drain di titik sungai kritis guna mencapai target ESG dan SDGs.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Identity & Bibliography Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Team Roster (7 cols) -->
+                <div class="lg:col-span-7 rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-daylight-border dark:border-night-border pb-3">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-wider text-daylight-emerald dark:text-night-emerald font-semibold">Tim Pelaksana • SMK Wikrama Kota Bogor</span>
+                            <h3 class="font-serif text-2xl">Identitas Tim Bio Drain</h3>
+                        </div>
+                        <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-daylight-subtle dark:bg-night-subtle">2026</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80 border border-emerald-500/30 space-y-1">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-emerald dark:text-night-emerald">Ketua Tim</span>
+                            <p class="font-bold text-sm">Afifah Khoirunnisa</p>
+                            <p class="font-mono text-[11px] text-daylight-muted dark:text-night-muted">087864834564</p>
+                            <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted truncate">afifahkhoirunnisa@smkwikrama.sch.id</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80 space-y-1">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-teal dark:text-night-teal">Anggota 1</span>
+                            <p class="font-bold text-sm">Muhammad Rezky Arsy Ramadhan</p>
+                            <p class="font-mono text-[11px] text-daylight-muted dark:text-night-muted">08381245182</p>
+                            <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted truncate">muhammadrezkyarsyramadhan@smkwikrama.sch.id</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80 space-y-1">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-teal dark:text-night-teal">Anggota 2</span>
+                            <p class="font-bold text-sm">Muhamad Ari Suparman</p>
+                            <p class="font-mono text-[11px] text-daylight-muted dark:text-night-muted">087789437401</p>
+                            <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted truncate">muhammadarifsuparman@smkwikrama.sch.id</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-daylight-subtle/80 dark:bg-night-subtle/80 space-y-1">
+                            <span class="font-mono text-[10px] uppercase font-bold text-daylight-teal dark:text-night-teal">Anggota 3</span>
+                            <p class="font-bold text-sm">Raihan Putra Andri</p>
+                            <p class="font-mono text-[11px] text-daylight-muted dark:text-night-muted">083187871731</p>
+                            <p class="font-mono text-[10px] text-daylight-muted dark:text-night-muted truncate">raihanputraandri@smkwikrama.sch.id</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Pustaka (5 cols) -->
+                <div class="lg:col-span-5 rounded-3xl bg-daylight-surface dark:bg-night-surface border border-daylight-border dark:border-night-border p-6 space-y-4">
+                    <div class="border-b border-daylight-border dark:border-night-border pb-3">
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-daylight-muted dark:text-night-muted font-semibold">Referensi Ilmiah &amp; Data</span>
+                        <h3 class="font-serif text-2xl">Daftar Pustaka</h3>
+                    </div>
+                    <ol class="space-y-2.5 text-[11px] text-daylight-muted dark:text-night-muted list-decimal list-inside leading-relaxed">
+                        <li><strong>BBWSCC (2024).</strong> Laporan pemantauan kualitas air dan debit aliran DAS Ciliwung segmen hulu–tengah (Katulampa–Tajur). Kementerian PUPR RI.</li>
+                        <li><strong>DLH Kota Bogor (2024).</strong> Laporan kinerja pengelolaan sampah dan kebersihan badan air Wilayah Bogor Timur. Pemerintah Kota Bogor.</li>
+                        <li><strong>KLHK (2024).</strong> Sistem Informasi Pengelolaan Sampah Nasional (SIPSN): Capaian kinerja pengelolaan sampah Kota Bogor tahun 2024.</li>
+                        <li><strong>Kementerian PPN/Bappenas (2020).</strong> Pedoman teknis penyusunan rencana aksi Tujuan Pembangunan Berkelanjutan (TPB / SDGs).</li>
+                        <li><strong>United Nations (2015).</strong> Transforming our world: The 2030 agenda for sustainable development (A/RES/70/1).</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-daylight-border dark:border-night-border bg-daylight-surface/70 dark:bg-night-surface/70 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-daylight-muted dark:text-night-muted">
+            <p>
+                <strong class="text-daylight-ink dark:text-white">Bio Drain (Ciliwung EcoFlow)</strong> — Proposal Eco Competition 2026 • SMK Wikrama Kota Bogor
+            </p>
+            <p class="font-mono text-[11px]">
+                Katulampa–Tajur, Kota Bogor • SDG 6 • 7 • 11 • 13
+            </p>
+        </div>
+    </footer>
+
+    <!-- Application Script: Theme, Tabs, Anime.js Micro-Animations & Three.js 3D River Simulation -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const hasAnime = typeof window.anime !== 'undefined';
+
+            // --- 1. TOAST NOTIFICATION SYSTEM (No alert/confirm) ---
+            const toastContainer = document.getElementById('toast-container');
+            function showToast(message) {
+                if (!toastContainer) return;
+                const toast = document.createElement('div');
+                toast.className = 'pointer-events-auto px-3.5 py-2.5 rounded-xl bg-slate-900/95 text-white border border-emerald-500/40 shadow-lg text-xs font-medium flex items-center gap-2';
+                toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span>${message}</span>`;
+                toastContainer.appendChild(toast);
+
+                if (hasAnime) {
+                    anime({
+                        targets: toast,
+                        translateY: [16, 0],
+                        opacity: [0, 1],
+                        duration: 320,
+                        easing: 'easeOutQuad'
+                    });
+                }
+
+                setTimeout(() => {
+                    if (hasAnime) {
+                        anime({
+                            targets: toast,
+                            opacity: [1, 0],
+                            translateY: [0, 8],
+                            duration: 260,
+                            easing: 'easeInQuad',
+                            complete: () => toast.remove()
+                        });
+                    } else {
+                        toast.remove();
+                    }
+                }, 3200);
+            }
+
+            // --- 2. HERO ENTRANCE ANIMATION (Anime.js) ---
+            if (hasAnime) {
+                anime({
+                    targets: '.hero-stagger > *',
+                    translateY: [18, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(110),
+                    duration: 750,
+                    easing: 'easeOutCubic'
+                });
+            }
+
+            // --- 3. LIGHT / DARK THEME TOGGLE ---
+            const htmlEl = document.documentElement;
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const themeLabel = document.getElementById('theme-label');
+            let scene3DRef = null;
+
+            function applyTheme(isDark) {
+                if (isDark) {
+                    htmlEl.classList.add('dark');
+                    themeIcon.textContent = '🌙';
+                    themeLabel.textContent = 'Katulampa Night';
+                } else {
+                    htmlEl.classList.remove('dark');
+                    themeIcon.textContent = '☀️';
+                    themeLabel.textContent = 'Riverbank Daylight';
+                }
+                if (scene3DRef && scene3DRef.updateLighting) {
+                    scene3DRef.updateLighting(isDark);
+                }
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const nextDark = !htmlEl.classList.contains('dark');
+                applyTheme(nextDark);
+                showToast(nextDark ? 'Mode Katulampa Night aktif' : 'Mode Riverbank Daylight aktif');
+            });
+
+            // --- 4. MOBILE MENU & NAVIGATION ACTIVE STATE ---
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            // --- 5. PROBLEM TREE FILTER ---
+            const treeFilterBtns = document.querySelectorAll('.tree-filter-btn');
+            const treeEffects = document.getElementById('tree-effects');
+            const treeCauses = document.getElementById('tree-causes');
+
+            treeFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    treeFilterBtns.forEach(b => {
+                        b.className = 'tree-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle';
+                    });
+                    btn.className = 'tree-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-daylight-emerald text-white dark:bg-emerald-500 dark:text-slate-950';
+
+                    const mode = btn.dataset.tree;
+                    if (mode === 'all') {
+                        treeEffects.classList.remove('opacity-30');
+                        treeCauses.classList.remove('opacity-30');
+                    } else if (mode === 'causes') {
+                        treeCauses.classList.remove('opacity-30');
+                        treeEffects.classList.add('opacity-30');
+                    } else {
+                        treeEffects.classList.remove('opacity-30');
+                        treeCauses.classList.add('opacity-30');
+                    }
+                });
+            });
+
+            // --- 6. PROGRAM DESIGN TABS (SMART, Risiko, RAB, Sustainability) ---
+            const programTabBtns = document.querySelectorAll('.program-tab-btn');
+            const programTabPanels = document.querySelectorAll('.program-tab-panel');
+
+            programTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    programTabBtns.forEach(b => {
+                        b.className = 'program-tab-btn px-4 py-2 rounded-xl text-xs font-medium bg-daylight-subtle dark:bg-night-subtle hover:opacity-90 transition-colors';
+                    });
+                    btn.className = 'program-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-daylight-emerald text-white dark:bg-emerald-500 dark:text-slate-950 transition-colors';
+
+                    const targetId = `tab-${btn.dataset.tab}`;
+                    programTabPanels.forEach(panel => {
+                        if (panel.id === targetId) {
+                            panel.classList.remove('hidden');
+                            if (panel.dataset.tab === 'risiko' || panel.id === 'tab-risiko' || panel.id === 'tab-sustainability') {
+                                panel.classList.add('grid');
+                            }
+                        } else {
+                            panel.classList.add('hidden');
+                            panel.classList.remove('grid');
+                        }
+                    });
+                });
+            });
+
+            // --- 7. TELEMETRY & AI DETECTION STATE ---
+            let organicTotal = 14;
+            let inorganicTotal = 10;
+            let currentFlowRate = 18.5;
+
+            const organicCountEl = document.getElementById('organic-count');
+            const inorganicCountEl = document.getElementById('inorganic-count');
+            const organicPctEl = document.getElementById('organic-pct');
+            const inorganicPctEl = document.getElementById('inorganic-pct');
+            const compOrganicBar = document.getElementById('comp-organic-bar');
+            const aiLogList = document.getElementById('ai-log-list');
+            const aiHudStatus = document.getElementById('ai-hud-status');
+            const aiHudBadge = document.getElementById('ai-hud-badge');
+
+            function recordAIDetection(type, itemName, confidence) {
+                if (type === 'organic') {
+                    organicTotal++;
+                    organicCountEl.textContent = organicTotal;
+                } else {
+                    inorganicTotal++;
+                    inorganicCountEl.textContent = inorganicTotal;
+                }
+
+                const sum = organicTotal + inorganicTotal;
+                const orgPct = Math.round((organicTotal / sum) * 100);
+                const inorgPct = 100 - orgPct;
+
+                organicPctEl.textContent = `${orgPct}%`;
+                inorganicPctEl.textContent = `${inorgPct}%`;
+                compOrganicBar.style.width = `${orgPct}%`;
+
+                // Update Top-Right 3D HUD
+                const tag = type === 'organic' ? '[ORGANIK]' : '[ANORGANIK]';
+                aiHudStatus.textContent = `${tag} ${itemName} (${confidence}%)`;
+
+                if (hasAnime) {
+                    anime({
+                        targets: aiHudBadge,
+                        scale: [1.05, 1],
+                        duration: 350,
+                        easing: 'easeOutBack'
+                    });
+                }
+
+                // Append to Log List
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-daylight-subtle dark:bg-night-subtle';
+                const colorClass = type === 'organic'
+                    ? 'text-daylight-emerald dark:text-night-emerald'
+                    : 'text-daylight-teal dark:text-night-teal';
+                li.innerHTML = `<span><strong class="${colorClass}">${tag}</strong> ${itemName}</span><span class="text-daylight-muted dark:text-night-muted">Conf ${confidence}%</span>`;
+                aiLogList.prepend(li);
+
+                while (aiLogList.children.length > 6) {
+                    aiLogList.removeChild(aiLogList.lastChild);
+                }
+            }
+
+            document.getElementById('reset-log-btn').addEventListener('click', () => {
+                aiLogList.innerHTML = '';
+                showToast('Log deteksi kamera IP65 dibersihkan');
+            });
+
+            // River Flow Slider & Mini Hydro Output Calculation
+            const flowSlider = document.getElementById('flow-slider');
+            const flowRateLabel = document.getElementById('flow-rate-label');
+            const katulampaStatusTag = document.getElementById('katulampa-status-tag');
+            const hydroVoltageEl = document.getElementById('hydro-voltage');
+            const hydroPowerEl = document.getElementById('hydro-power');
+            const hydroKwhEl = document.getElementById('hydro-kwh');
+            const batteryStatusEl = document.getElementById('battery-status');
+            const batteryBarEl = document.getElementById('battery-bar');
+
+            function updateHydroTelemetry(flow) {
+                currentFlowRate = parseFloat(flow);
+                flowRateLabel.textContent = `${currentFlowRate.toFixed(1)} m³/s`;
+
+                // Status TMA Katulampa based on proposal facts
+                if (currentFlowRate < 15) {
+                    katulampaStatusTag.textContent = 'Normal • TMA 40 cm';
+                } else if (currentFlowRate < 28) {
+                    katulampaStatusTag.textContent = 'Siaga 4 • TMA 65 cm';
+                } else if (currentFlowRate < 40) {
+                    katulampaStatusTag.textContent = 'Siaga 3 • TMA 115 cm';
+                } else {
+                    katulampaStatusTag.textContent = 'Siaga 2 • TMA 175 cm';
+                }
+
+                // Regulated Voltage (12.2V - 14.4V via voltage regulator) & Power Output
+                const voltage = Math.min(14.4, 11.8 + currentFlowRate * 0.085);
+                const watts = Math.round((currentFlowRate * 2.62) * 10) / 10;
+                const dailyKwh = ((watts * 24) / 1000).toFixed(2);
+                const battPct = Math.min(100, Math.round(68 + currentFlowRate * 0.62));
+
+                hydroVoltageEl.textContent = `${voltage.toFixed(1)} V`;
+                hydroPowerEl.textContent = `${watts.toFixed(1)} W`;
+                hydroKwhEl.textContent = `${dailyKwh} kWh`;
+                batteryStatusEl.textContent = `${battPct}% • Stabil 12V DC`;
+                batteryBarEl.style.width = `${battPct}%`;
+            }
+
+            flowSlider.addEventListener('input', (e) => {
+                updateHydroTelemetry(e.target.value);
+            });
+
+            // --- 8. THREE.JS 3D RIVER, WOODEN WATERWHEEL & BIODRAIN SIMULATION ---
+            function init3DRiverScene() {
+                const wrapper = document.getElementById('ciliwung-3d-wrapper');
+                const canvas = document.getElementById('ciliwung-canvas');
+                if (!wrapper || !canvas || typeof THREE === 'undefined') return null;
+
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xdcf0e6);
+                scene.fog = new THREE.FogExp2(0xdcf0e6, 0.022);
+
+                const camera = new THREE.PerspectiveCamera(44, wrapper.clientWidth / wrapper.clientHeight, 0.1, 100);
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+                renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+                scene.add(ambientLight);
+
+                const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+                dirLight.position.set(10, 18, 12);
+                dirLight.castShadow = true;
+                dirLight.shadow.mapSize.width = 1024;
+                dirLight.shadow.mapSize.height = 1024;
+                dirLight.shadow.camera.near = 1;
+                dirLight.shadow.camera.far = 45;
+                const dShadow = 14;
+                dirLight.shadow.camera.left = -dShadow;
+                dirLight.shadow.camera.right = dShadow;
+                dirLight.shadow.camera.top = dShadow;
+                dirLight.shadow.camera.bottom = -dShadow;
+                scene.add(dirLight);
+
+                const camPointLight = new THREE.PointLight(0x10b981, 0.9, 8);
+                camPointLight.position.set(-0.8, 3.3, -1.6);
+                scene.add(camPointLight);
+
+                // --- 1. CILIWUNG RIVER CHANNEL, BANKS, ROCKS & TREES ---
+                const riverWidth = 8.4;
+                const riverLength = 26;
+
+                // Riverbed
+                const bedGeo = new THREE.PlaneGeometry(riverWidth, riverLength);
+                const bedMat = new THREE.MeshStandardMaterial({ color: 0x1e3a3a, roughness: 0.9 });
+                const riverBed = new THREE.Mesh(bedGeo, bedMat);
+                riverBed.rotation.x = -Math.PI / 2;
+                riverBed.position.y = -0.35;
+                scene.add(riverBed);
+
+                // Animated Water Surface
+                const waterGeo = new THREE.PlaneGeometry(riverWidth, riverLength, 28, 52);
+                const waterMat = new THREE.MeshStandardMaterial({
+                    color: 0x0ea5e9,
+                    roughness: 0.22,
+                    metalness: 0.15,
+                    transparent: true,
+                    opacity: 0.84,
+                    flatShading: true
+                });
+                const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+                waterMesh.rotation.x = -Math.PI / 2;
+                waterMesh.position.y = 0.25;
+                waterMesh.receiveShadow = true;
+                scene.add(waterMesh);
+                const waterPosAttr = waterGeo.attributes.position;
+
+                // Concrete Retaining Walls & Grassy Riverbanks (Katulampa-Tajur)
+                const wallMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+                const grassMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.9 });
+
+                [-1, 1].forEach(side => {
+                    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.85, riverLength), wallMat);
+                    wall.position.set(side * (riverWidth / 2 + 0.32), 0.55, 0);
+                    wall.castShadow = true;
+                    wall.receiveShadow = true;
+                    scene.add(wall);
+
+                    const bank = new THREE.Mesh(new THREE.BoxGeometry(9, 1.75, riverLength), grassMat);
+                    bank.position.set(side * (riverWidth / 2 + 5.1), 0.5, 0);
+                    bank.receiveShadow = true;
+                    scene.add(bank);
+                });
+
+                // River Rocks (Kondisi Lapangan Berbatu)
+                const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.92, flatShading: true });
+                const rockCoords = [
+                    [-3.4, 0.15, -7.5, 0.65], [3.5, 0.18, -5.8, 0.72],
+                    [-3.6, 0.14, 4.8, 0.58], [3.4, 0.2, 7.2, 0.78],
+                    [-2.9, 0.12, -9.8, 0.5], [2.8, 0.15, 9.5, 0.62]
+                ];
+                rockCoords.forEach(([rx, ry, rz, rScale]) => {
+                    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rScale, 0), rockMat);
+                    rock.position.set(rx, ry, rz);
+                    rock.scale.set(1.2, 0.75, 1.0);
+                    rock.castShadow = true;
+                    rock.receiveShadow = true;
+                    scene.add(rock);
+                });
+
+                // Riparian Trees on Riverbanks
+                function createRiparianTree(tx, tz, scale = 1) {
+                    const treeGroup = new THREE.Group();
+                    const trunk = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.14 * scale, 0.22 * scale, 1.6 * scale, 7),
+                        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+                    );
+                    trunk.position.y = 0.8 * scale;
+                    trunk.castShadow = true;
+                    treeGroup.add(trunk);
+
+                    const crownMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8, flatShading: true });
+                    const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * scale, 1), crownMat);
+                    crown1.position.y = 2.15 * scale;
+                    crown1.castShadow = true;
+                    treeGroup.add(crown1);
+
+                    const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 * scale, 1), crownMat);
+                    crown2.position.set(0.45 * scale, 2.75 * scale, 0.25 * scale);
+                    treeGroup.add(crown2);
+
+                    treeGroup.position.set(tx, 1.35, tz);
+                    scene.add(treeGroup);
+                }
+                createRiparianTree(-6.2, -5.5, 1.15);
+                createRiparianTree(-6.6, 3.8, 1.3);
+                createRiparianTree(6.3, -4.2, 1.2);
+                createRiparianTree(6.7, 6.2, 1.1);
+
+                // --- 2. BIODRAIN SMART SYSTEM (GANTRY, IP65 AI CAM, UNIFIED BOX+DIAGONAL NET & WINCH) ---
+                const bioDrainGroup = new THREE.Group();
+                scene.add(bioDrainGroup);
+
+                const steelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
+                const screenBarMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 });
+
+                // Overhead Steel Gantry spanning the river at Z = -1.6
+                const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.2, 0.28), steelMat);
+                leftPost.position.set(-4.35, 2.55, -1.6);
+                leftPost.castShadow = true;
+                bioDrainGroup.add(leftPost);
+
+                const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.2, 0.28), steelMat);
+                rightPost.position.set(4.35, 2.55, -1.6);
+                rightPost.castShadow = true;
+                bioDrainGroup.add(rightPost);
+
+                const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(9.1, 0.26, 0.28), steelMat);
+                crossBeam.position.set(0, 4.1, -1.6);
+                crossBeam.castShadow = true;
+                bioDrainGroup.add(crossBeam);
+
+                // IP65 Waterproof Camera Enclosure & Lens
+                const camHousing = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.65, 0.45, 0.55),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+                );
+                camHousing.position.set(-0.8, 3.72, -1.6);
+                camHousing.castShadow = true;
+                bioDrainGroup.add(camHousing);
+
+                const camLens = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.12, 0.14, 0.22, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+                );
+                camLens.position.set(-0.8, 3.45, -1.52);
+                camLens.rotation.x = 0.25;
+                bioDrainGroup.add(camLens);
+
+                // Translucent AI Vision Scan Cone
+                const scanConeMat = new THREE.MeshBasicMaterial({
+                    color: 0x10b981,
+                    transparent: true,
+                    opacity: 0.13,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                const scanCone = new THREE.Mesh(new THREE.ConeGeometry(2.3, 3.2, 24, 1, true), scanConeMat);
+                scanCone.position.set(-0.8, 1.85, -1.35);
+                bioDrainGroup.add(scanCone);
+
+                // Diagonal Trash Screen spanning from Left Bank (-3.85, Z = -1.85) to Square Tip (+1.75, Z = -0.35)
+                const diagonalAngle = -0.26;
+                const screenGroup = new THREE.Group();
+                screenGroup.position.set(-1.05, 0.55, -1.1);
+                screenGroup.rotation.y = diagonalAngle;
+                bioDrainGroup.add(screenGroup);
+
+                const diagWidth = 5.85;
+                const topRail = new THREE.Mesh(new THREE.BoxGeometry(diagWidth, 0.12, 0.12), steelMat);
+                topRail.position.set(0, 0.65, 0);
+                screenGroup.add(topRail);
+
+                const bottomRail = new THREE.Mesh(new THREE.BoxGeometry(diagWidth, 0.12, 0.12), steelMat);
+                bottomRail.position.set(0, -0.45, 0);
+                screenGroup.add(bottomRail);
+
+                for (let x = -2.75; x <= 2.75; x += 0.34) {
+                    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.25, 8), screenBarMat);
+                    bar.position.set(x, 0.1, 0);
+                    bar.rotation.x = -0.28;
+                    screenGroup.add(bar);
+                }
+
+                // Unified Screen Assembly: Square Protective Box near Waterwheel + Diagonal Screen to Left Bins
+                const wheelCageGroup = new THREE.Group();
+                wheelCageGroup.position.set(2.75, 0.65, -0.35);
+                bioDrainGroup.add(wheelCageGroup);
+
+                const cageWallMat = new THREE.MeshStandardMaterial({
+                    color: 0xd97706,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.72
+                });
+
+                // Left, Right, and Downstream Mesh Panels forming the square deflector tip near the waterwheel
+                const cageLeftPanel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.45, 1.75, 1, 5, 8), cageWallMat);
+                cageLeftPanel.position.set(-1.0, 0.15, 0.42);
+                wheelCageGroup.add(cageLeftPanel);
+
+                const cageRightPanel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.45, 1.75, 1, 5, 8), cageWallMat);
+                cageRightPanel.position.set(0.98, 0.15, 0.42);
+                wheelCageGroup.add(cageRightPanel);
+
+                const cageBackPanel = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.45, 0.08, 8, 5, 1), cageWallMat);
+                cageBackPanel.position.set(-0.01, 0.15, 1.3);
+                wheelCageGroup.add(cageBackPanel);
+
+                // Top Steel Frame of the Square Deflector Tip
+                const cageLeftRim = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.78), steelMat);
+                cageLeftRim.position.set(-1.0, 0.88, 0.42);
+                wheelCageGroup.add(cageLeftRim);
+
+                const cageRightRim = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.78), steelMat);
+                cageRightRim.position.set(0.98, 0.88, 0.42);
+                wheelCageGroup.add(cageRightRim);
+
+                const cageBackRim = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.11, 0.11), steelMat);
+                cageBackRim.position.set(-0.01, 0.88, 1.3);
+                wheelCageGroup.add(cageBackRim);
+
+                // Corner Posts for the Square Deflector Tip
+                [[-1.0, -0.45], [0.98, -0.45], [-1.0, 1.3], [0.98, 1.3]].forEach(([cx, cz]) => {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.65, 8), steelMat);
+                    post.position.set(cx, 0.15, cz);
+                    post.castShadow = true;
+                    wheelCageGroup.add(post);
+                });
+
+                // Side Lift Handles & Bottom Mesh Tray for the Removable Square Box
+                const cageBottomTray = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.06, 1.74, 8, 1, 8), cageWallMat);
+                cageBottomTray.position.set(-0.01, -0.52, 0.42);
+                wheelCageGroup.add(cageBottomTray);
+
+                const netFrameMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.4, roughness: 0.4 });
+
+                const boxHandleLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.48), netFrameMat);
+                boxHandleLeft.position.set(-1.05, 0.96, 0.42);
+                wheelCageGroup.add(boxHandleLeft);
+
+                const boxHandleRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.48), netFrameMat);
+                boxHandleRight.position.set(1.04, 0.96, 0.42);
+                wheelCageGroup.add(boxHandleRight);
+
+                // Dedicated Collection Bin on Right Riverbank for the Square Box
+                const rightBankBin = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.15, 1.1, 1.25),
+                    new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.48 })
+                );
+                rightBankBin.position.set(5.35, 1.92, -0.15);
+                rightBankBin.castShadow = true;
+                bioDrainGroup.add(rightBankBin);
+
+                // 3D Sanitation Worker Character on Right Bank (Lifts the Square Box when full)
+                const workerGroup = new THREE.Group();
+                workerGroup.position.set(5.6, 1.38, 6.2);
+                workerGroup.visible = false;
+                scene.add(workerGroup);
+
+                const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+                const vestMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+                const helmetMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 });
+
+                const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.82, 8), pantsMat);
+                leftLeg.position.set(-0.15, 0.41, 0);
+                workerGroup.add(leftLeg);
+
+                const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.82, 8), pantsMat);
+                rightLeg.position.set(0.15, 0.41, 0);
+                workerGroup.add(rightLeg);
+
+                const workerUpper = new THREE.Group();
+                workerUpper.position.set(0, 0.82, 0);
+                workerGroup.add(workerUpper);
+
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.68, 0.3), vestMat);
+                torso.position.set(0, 0.34, 0);
+                torso.castShadow = true;
+                workerUpper.add(torso);
+
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), skinMat);
+                head.position.set(0, 0.86, 0);
+                workerUpper.add(head);
+
+                const helmet = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+                    helmetMat
+                );
+                helmet.position.set(0, 0.9, 0);
+                workerUpper.add(helmet);
+
+                const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.64, 8), vestMat);
+                leftArm.position.set(-0.34, 0.38, 0.15);
+                leftArm.rotation.x = 0.75;
+                workerUpper.add(leftArm);
+
+                const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.64, 8), vestMat);
+                rightArm.position.set(0.34, 0.38, 0.15);
+                rightArm.rotation.x = 0.75;
+                workerUpper.add(rightArm);
+
+                // Retractable & Lifting Diagonal Fine-Mesh Net Basket (Jaring Miring Sisi Kiri)
+                const netGroup = new THREE.Group();
+                netGroup.position.set(-1.1, 0.45, -1.28);
+                netGroup.rotation.y = diagonalAngle;
+                bioDrainGroup.add(netGroup);
+
+                const netMeshMat = new THREE.MeshStandardMaterial({
+                    color: 0xfbbf24,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.85
+                });
+
+                const netTopBar = new THREE.Mesh(new THREE.BoxGeometry(5.55, 0.08, 0.08), netFrameMat);
+                netTopBar.position.set(0, 0.48, 0);
+                netGroup.add(netTopBar);
+
+                const netBottomBar = new THREE.Mesh(new THREE.BoxGeometry(5.55, 0.08, 0.08), netFrameMat);
+                netBottomBar.position.set(0, -0.35, -0.32);
+                netGroup.add(netBottomBar);
+
+                [-2.75, 2.75].forEach(sx => {
+                    const sideArm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.52), netFrameMat);
+                    sideArm.position.set(sx, 0.48, -0.22);
+                    netGroup.add(sideArm);
+                });
+
+                const netBasketMesh = new THREE.Mesh(new THREE.BoxGeometry(5.48, 0.82, 0.44, 18, 4, 2), netMeshMat);
+                netBasketMesh.position.set(0, 0.05, -0.18);
+                netGroup.add(netBasketMesh);
+
+                // Motorized Winch Tower & Curved Cable on Left Riverbank
+                const winchTower = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.55, 0.32), steelMat);
+                winchTower.position.set(-4.65, 2.6, -4.6);
+                winchTower.castShadow = true;
+                bioDrainGroup.add(winchTower);
+
+                const winchMotor = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.24, 0.24, 0.5, 14),
+                    new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.3 })
+                );
+                winchMotor.rotation.z = Math.PI / 2;
+                winchMotor.position.set(-4.35, 3.65, -4.6);
+                bioDrainGroup.add(winchMotor);
+
+                let winchCableMesh = null;
+                const cableMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.3 });
+
+                function updateWinchCable() {
+                    if (winchCableMesh) {
+                        bioDrainGroup.remove(winchCableMesh);
+                        winchCableMesh.geometry.dispose();
+                    }
+                    const pStart = new THREE.Vector3(-4.2, 3.65, -4.6);
+                    const pMid1 = new THREE.Vector3(-2.5, 3.0, -3.5);
+                    const pMid2 = new THREE.Vector3(netGroup.position.x - 0.3, netGroup.position.y + 1.45, netGroup.position.z - 0.8);
+                    const pEnd = new THREE.Vector3(netGroup.position.x, netGroup.position.y + 0.48, netGroup.position.z);
+                    const curve = new THREE.CatmullRomCurve3([pStart, pMid1, pMid2, pEnd]);
+                    const cableGeo = new THREE.TubeGeometry(curve, 24, 0.024, 6, false);
+                    winchCableMesh = new THREE.Mesh(cableGeo, cableMat);
+                    bioDrainGroup.add(winchCableMesh);
+                }
+                updateWinchCable();
+
+                // Left Riverbank Collection Bins (Organik & Anorganik)
+                const orgBin = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.15, 1.1, 1.15),
+                    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 })
+                );
+                orgBin.position.set(-4.85, 1.92, -2.35);
+                orgBin.castShadow = true;
+                bioDrainGroup.add(orgBin);
+
+                const inorgBin = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.15, 1.1, 1.15),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 })
+                );
+                inorgBin.position.set(-4.85, 1.92, -1.05);
+                inorgBin.castShadow = true;
+                bioDrainGroup.add(inorgBin);
+
+                // --- 3. MINI HYDRO POWER GENERATOR (WOODEN WATERWHEEL, A-FRAME & REGULATOR) ---
+                const hydroGroup = new THREE.Group();
+                hydroGroup.position.set(2.75, 0.25, 3.25);
+                scene.add(hydroGroup);
+
+                const woodMat = new THREE.MeshStandardMaterial({ color: 0xb4844a, roughness: 0.82 });
+                const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x78522a, roughness: 0.88 });
+
+                // Wooden A-Frame Support Structure
+                const baseBeamL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 2.2), darkWoodMat);
+                baseBeamL.position.set(-0.78, -0.05, 0);
+                hydroGroup.add(baseBeamL);
+
+                const baseBeamR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 2.2), darkWoodMat);
+                baseBeamR.position.set(0.78, -0.05, 0);
+                hydroGroup.add(baseBeamR);
+
+                [-0.78, 0.78].forEach(sideX => {
+                    const legFront = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.14), darkWoodMat);
+                    legFront.position.set(sideX, 0.72, -0.42);
+                    legFront.rotation.x = 0.26;
+                    legFront.castShadow = true;
+                    hydroGroup.add(legFront);
+
+                    const legBack = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.14), darkWoodMat);
+                    legBack.position.set(sideX, 0.72, 0.42);
+                    legBack.rotation.x = -0.26;
+                    legBack.castShadow = true;
+                    hydroGroup.add(legBack);
+                });
+
+                // Rotating Wooden Waterwheel Hub (16 Paddles & 8 Cross Spokes)
+                const wheelHub = new THREE.Group();
+                wheelHub.position.set(0, 1.38, 0);
+                hydroGroup.add(wheelHub);
+
+                const axleShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.9, 12), steelMat);
+                axleShaft.rotation.z = Math.PI / 2;
+                wheelHub.add(axleShaft);
+
+                const wheelRadius = 1.18;
+                [-0.46, 0.46].forEach(rimX => {
+                    const rim = new THREE.Mesh(new THREE.TorusGeometry(wheelRadius, 0.09, 8, 28), woodMat);
+                    rim.rotation.y = Math.PI / 2;
+                    rim.position.x = rimX;
+                    rim.castShadow = true;
+                    wheelHub.add(rim);
+
+                    for (let s = 0; s < 4; s++) {
+                        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.07, wheelRadius * 2.15, 0.1), darkWoodMat);
+                        spoke.position.x = rimX + (rimX > 0 ? 0.06 : -0.06);
+                        spoke.rotation.x = (s * Math.PI) / 4;
+                        wheelHub.add(spoke);
+                    }
+                });
+
+                const numPaddles = 16;
+                for (let p = 0; p < numPaddles; p++) {
+                    const angle = (p / numPaddles) * Math.PI * 2;
+                    const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.28, 0.05), woodMat);
+                    paddle.position.set(0, Math.sin(angle) * (wheelRadius - 0.14), Math.cos(angle) * (wheelRadius - 0.14));
+                    paddle.rotation.x = -angle + 0.35;
+                    paddle.castShadow = true;
+                    wheelHub.add(paddle);
+                }
+
+                // Generator Unit & Voltage Regulator Box on Right Bank
+                const genBody = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.28, 0.28, 0.65, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.3 })
+                );
+                genBody.rotation.z = Math.PI / 2;
+                genBody.position.set(2.15, 1.38, 0);
+                genBody.castShadow = true;
+                hydroGroup.add(genBody);
+
+                const regBox = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.55, 0.45, 0.42),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+                );
+                regBox.position.set(2.35, 1.45, -0.75);
+                regBox.castShadow = true;
+                hydroGroup.add(regBox);
+
+                // --- 4. 3D FLOATING DEBRIS SPAWNER & DUAL EXTRACTION (DIAGONAL NET + SQUARE BOX) ---
+                const activeDebris = [];
+                const MAX_NET_CAPACITY = 8;
+                const MAX_BOX_CAPACITY = 6;
+                let isNetPulling = false;
+                let isBoxLifting = false;
+                const netCountBadge = document.getElementById('net-count-badge');
+                const boxCountBadge = document.getElementById('box-count-badge');
+
+                function updateCapacityBadges() {
+                    const netCount = activeDebris.filter(item => item.trapped && item.zone === 'net').length;
+                    const boxCount = activeDebris.filter(item => item.trapped && item.zone === 'box').length;
+                    if (netCountBadge) netCountBadge.textContent = `${netCount}/${MAX_NET_CAPACITY}`;
+                    if (boxCountBadge) boxCountBadge.textContent = `${boxCount}/${MAX_BOX_CAPACITY}`;
+
+                    if (netCount >= MAX_NET_CAPACITY && !isNetPulling) {
+                        triggerNetExtraction(true);
+                    }
+                    if (boxCount >= MAX_BOX_CAPACITY && !isBoxLifting) {
+                        triggerBoxLift(true);
+                    }
+                }
+
+                const organicPresets = [
+                    { name: 'Daun Kering Ciliwung', color: 0x65a30d, shape: 'leaf' },
+                    { name: 'Ranting Kayu Hanyut', color: 0x78350f, shape: 'twig' },
+                    { name: 'Serasah Dedaunan', color: 0x4d7c0f, shape: 'leaf' }
+                ];
+                const inorganicPresets = [
+                    { name: 'Botol Plastik PET', color: 0x38bdf8, shape: 'bottle' },
+                    { name: 'Kemasan Plastik', color: 0xf43f5e, shape: 'packet' },
+                    { name: 'Potongan Styrofoam', color: 0xf8fafc, shape: 'foam' }
+                ];
+
+                function spawn3DDebris(type = 'organic', startZ = -11.5) {
+                    const isOrg = type === 'organic';
+                    const catalog = isOrg ? organicPresets : inorganicPresets;
+                    const chosen = catalog[Math.floor(Math.random() * catalog.length)];
+                    const confidence = Math.floor(85 + Math.random() * 12);
+
+                    let mesh;
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: chosen.color,
+                        roughness: isOrg ? 0.8 : 0.35,
+                        metalness: isOrg ? 0.05 : 0.2
+                    });
+
+                    if (chosen.shape === 'leaf') {
+                        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), mat);
+                        mesh.scale.set(1.4, 0.25, 0.9);
+                    } else if (chosen.shape === 'twig') {
+                        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.65, 6), mat);
+                        mesh.rotation.z = Math.PI / 2.4;
+                    } else if (chosen.shape === 'bottle') {
+                        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.36, 10), mat);
+                        mesh.rotation.x = Math.PI / 2;
+                    } else if (chosen.shape === 'packet') {
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.22), mat);
+                    } else {
+                        mesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.22), mat);
+                    }
+
+                    // Route debris either to the Left Diagonal Net (zone: 'net') or Right Square Box (zone: 'box')
+                    const goToBox = Math.random() < 0.44;
+                    let laneX, trapZ, zone;
+
+                    if (goToBox) {
+                        zone = 'box';
+                        laneX = 2.0 + Math.random() * 1.45;
+                        trapZ = -0.15 + Math.random() * 0.85;
+                    } else {
+                        zone = 'net';
+                        laneX = -3.35 + Math.random() * 4.75;
+                        trapZ = -0.92 - Math.tan(diagonalAngle) * laneX - Math.random() * 0.15;
+                    }
+
+                    mesh.position.set(laneX, 0.36, startZ);
+                    mesh.castShadow = true;
+                    scene.add(mesh);
+
+                    activeDebris.push({
+                        mesh,
+                        type,
+                        zone,
+                        name: chosen.name,
+                        confidence,
+                        scanned: false,
+                        trapped: false,
+                        trapX: laneX,
+                        trapYOffset: (Math.random() - 0.3) * 0.22,
+                        trapZ,
+                        bobPhase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                // Mechanism 1: Motorized Winch pulls the Diagonal Net toward Left Bins
+                const cleanNetBtn = document.getElementById('clean-net-btn');
+
+                function triggerNetExtraction(isAuto = false) {
+                    if (isNetPulling) return;
+
+                    const netItems = activeDebris.filter(item => item.trapped && item.zone === 'net');
+                    if (netItems.length === 0) {
+                        if (!isAuto) showToast('Jaring miring sudah kosong');
+                        return;
+                    }
+
+                    isNetPulling = true;
+                    cleanNetBtn.disabled = true;
+                    cleanNetBtn.classList.add('opacity-60', 'cursor-not-allowed');
+                    showToast(
+                        isAuto
+                            ? 'Jaring miring penuh (8/8)! Motor winch menarik jaring ke bak kiri...'
+                            : 'Menarik jaring miring ke dekat bak sampah kiri...'
+                    );
+
+                    const netAnim = { nx: -1.1, ny: 0.45, nz: -1.28, nRotZ: 0 };
+
+                    if (hasAnime) {
+                        const tl = anime.timeline({
+                            easing: 'easeInOutQuad',
+                            complete: () => {
+                                netGroup.position.set(-1.1, 0.45, -1.28);
+                                netGroup.rotation.z = 0;
+                                updateWinchCable();
+                                isNetPulling = false;
+                                cleanNetBtn.disabled = false;
+                                cleanNetBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                            }
+                        });
+
+                        tl.add({
+                            targets: netAnim,
+                            nx: -3.25,
+                            ny: 1.85,
+                            nz: -1.85,
+                            nRotZ: -0.28,
+                            duration: 1150,
+                            update: () => {
+                                netGroup.position.set(netAnim.nx, netAnim.ny, netAnim.nz);
+                                netGroup.rotation.z = netAnim.nRotZ;
+                                winchMotor.rotation.x += 0.26;
+                                updateWinchCable();
+
+                                for (let i = 0; i < activeDebris.length; i++) {
+                                    const d = activeDebris[i];
+                                    if (d.trapped && d.zone === 'net') {
+                                        d.mesh.position.x = d.trapX * 0.36 + netAnim.nx;
+                                        d.mesh.position.y = netAnim.ny + 0.08 + d.trapYOffset;
+                                        d.mesh.position.z = netAnim.nz - Math.tan(diagonalAngle) * (d.trapX * 0.36);
+                                    }
+                                }
+                            }
+                        })
+                        .add({
+                            targets: netAnim,
+                            nRotZ: -0.65,
+                            duration: 700,
+                            update: () => {
+                                netGroup.rotation.z = netAnim.nRotZ;
+                                for (let i = 0; i < activeDebris.length; i++) {
+                                    const d = activeDebris[i];
+                                    if (d.trapped && d.zone === 'net') {
+                                        const targetBinZ = d.type === 'organic' ? -2.35 : -1.05;
+                                        d.mesh.position.x += (-4.8 - d.mesh.position.x) * 0.16;
+                                        d.mesh.position.y += (2.35 - d.mesh.position.y) * 0.16;
+                                        d.mesh.position.z += (targetBinZ - d.mesh.position.z) * 0.16;
+                                    }
+                                }
+                            },
+                            complete: () => {
+                                let removed = 0;
+                                for (let i = activeDebris.length - 1; i >= 0; i--) {
+                                    if (activeDebris[i].trapped && activeDebris[i].zone === 'net') {
+                                        scene.remove(activeDebris[i].mesh);
+                                        activeDebris.splice(i, 1);
+                                        removed++;
+                                    }
+                                }
+                                updateCapacityBadges();
+                                showToast(`${removed} sampah dari jaring miring masuk ke bak kiri!`);
+                            }
+                        })
+                        .add({
+                            targets: netAnim,
+                            nx: -1.1,
+                            ny: 0.45,
+                            nz: -1.28,
+                            nRotZ: 0,
+                            duration: 1000,
+                            update: () => {
+                                netGroup.position.set(netAnim.nx, netAnim.ny, netAnim.nz);
+                                netGroup.rotation.z = netAnim.nRotZ;
+                                winchMotor.rotation.x -= 0.24;
+                                updateWinchCable();
+                            }
+                        });
+                    }
+                }
+
+                // Mechanism 2: Sanitation Worker walks up & physically lifts the Square Box on the Right Side
+                const liftBoxBtn = document.getElementById('lift-box-btn');
+
+                function triggerBoxLift(isAuto = false) {
+                    if (isBoxLifting) return;
+
+                    const boxItems = activeDebris.filter(item => item.trapped && item.zone === 'box');
+                    if (boxItems.length === 0) {
+                        if (!isAuto) showToast('Kotak penyaring kanan sudah kosong');
+                        return;
+                    }
+
+                    isBoxLifting = true;
+                    liftBoxBtn.disabled = true;
+                    liftBoxBtn.classList.add('opacity-60', 'cursor-not-allowed');
+                    showToast(
+                        isAuto
+                            ? 'Kotak penyaring penuh (6/6)! Petugas datang mengangkat kotak sampah...'
+                            : 'Petugas kebersihan datang mengangkat kotak penyaring...'
+                    );
+
+                    workerGroup.visible = true;
+                    workerGroup.position.set(5.45, 1.38, 6.2);
+                    workerGroup.rotation.y = Math.PI;
+                    workerUpper.rotation.x = 0;
+
+                    const state = {
+                        wx: 5.45,
+                        wz: 6.2,
+                        wRotY: Math.PI,
+                        bend: 0,
+                        bx: 2.75,
+                        by: 0.65,
+                        bz: -0.35,
+                        bRotZ: 0,
+                        walkPhase: 0
+                    };
+
+                    if (hasAnime) {
+                        const tl = anime.timeline({
+                            easing: 'easeInOutQuad',
+                            complete: () => {
+                                wheelCageGroup.position.set(2.75, 0.65, -0.35);
+                                wheelCageGroup.rotation.z = 0;
+                                workerGroup.visible = false;
+                                isBoxLifting = false;
+                                liftBoxBtn.disabled = false;
+                                liftBoxBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                            }
+                        });
+
+                        // Step 1: Worker walks along right bank to the square box & bends down
+                        tl.add({
+                            targets: state,
+                            wx: 4.55,
+                            wz: 0.15,
+                            wRotY: -Math.PI / 2,
+                            bend: 0.55,
+                            walkPhase: 14,
+                            duration: 1100,
+                            update: () => {
+                                workerGroup.position.set(state.wx, 1.38, state.wz);
+                                workerGroup.rotation.y = state.wRotY;
+                                workerUpper.rotation.x = state.bend;
+                                leftLeg.rotation.x = Math.sin(state.walkPhase) * 0.45;
+                                rightLeg.rotation.x = -Math.sin(state.walkPhase) * 0.45;
+                            }
+                        })
+                        // Step 2: Worker stands up & lifts the entire square box out of the river toward the right bin
+                        .add({
+                            targets: state,
+                            bend: 0.1,
+                            wx: 4.75,
+                            wz: -0.15,
+                            wRotY: Math.PI / 2,
+                            bx: 4.95,
+                            by: 2.35,
+                            bz: -0.15,
+                            duration: 1150,
+                            update: () => {
+                                workerGroup.position.set(state.wx, 1.38, state.wz);
+                                workerGroup.rotation.y = state.wRotY;
+                                workerUpper.rotation.x = state.bend;
+                                leftLeg.rotation.x = 0;
+                                rightLeg.rotation.x = 0;
+
+                                wheelCageGroup.position.set(state.bx, state.by, state.bz);
+                                for (let i = 0; i < activeDebris.length; i++) {
+                                    const d = activeDebris[i];
+                                    if (d.trapped && d.zone === 'box') {
+                                        d.mesh.position.x = state.bx + (d.trapX - 2.75) * 0.85;
+                                        d.mesh.position.y = state.by - 0.15 + d.trapYOffset;
+                                        d.mesh.position.z = state.bz + (d.trapZ - 0.25) * 0.85;
+                                    }
+                                }
+                            }
+                        })
+                        // Step 3: Worker tilts the square box to dump debris into the right-bank collection bin
+                        .add({
+                            targets: state,
+                            bRotZ: -0.85,
+                            duration: 650,
+                            update: () => {
+                                wheelCageGroup.rotation.z = state.bRotZ;
+                                for (let i = 0; i < activeDebris.length; i++) {
+                                    const d = activeDebris[i];
+                                    if (d.trapped && d.zone === 'box') {
+                                        d.mesh.position.x += (5.35 - d.mesh.position.x) * 0.22;
+                                        d.mesh.position.y += (2.25 - d.mesh.position.y) * 0.22;
+                                        d.mesh.position.z += (-0.15 - d.mesh.position.z) * 0.22;
+                                    }
+                                }
+                            },
+                            complete: () => {
+                                let removed = 0;
+                                for (let i = activeDebris.length - 1; i >= 0; i--) {
+                                    if (activeDebris[i].trapped && activeDebris[i].zone === 'box') {
+                                        scene.remove(activeDebris[i].mesh);
+                                        activeDebris.splice(i, 1);
+                                        removed++;
+                                    }
+                                }
+                                updateCapacityBadges();
+                                showToast(`Petugas mengangkat kotak & membuang ${removed} sampah ke bak kanan!`);
+                            }
+                        })
+                        // Step 4: Worker places the empty square box back into the river & walks away
+                        .add({
+                            targets: state,
+                            bRotZ: 0,
+                            bx: 2.75,
+                            by: 0.65,
+                            bz: -0.35,
+                            wRotY: -Math.PI / 2,
+                            duration: 850,
+                            update: () => {
+                                wheelCageGroup.position.set(state.bx, state.by, state.bz);
+                                wheelCageGroup.rotation.z = state.bRotZ;
+                                workerGroup.rotation.y = state.wRotY;
+                            }
+                        })
+                        .add({
+                            targets: state,
+                            wx: 5.5,
+                            wz: 6.2,
+                            wRotY: 0,
+                            walkPhase: 28,
+                            duration: 950,
+                            update: () => {
+                                workerGroup.position.set(state.wx, 1.38, state.wz);
+                                workerGroup.rotation.y = state.wRotY;
+                                leftLeg.rotation.x = Math.sin(state.walkPhase) * 0.45;
+                                rightLeg.rotation.x = -Math.sin(state.walkPhase) * 0.45;
+                            }
+                        });
+                    }
+                }
+
+                cleanNetBtn.addEventListener('click', () => triggerNetExtraction(false));
+                liftBoxBtn.addEventListener('click', () => triggerBoxLift(false));
+
+                // Spawn Initial Debris Batch
+                spawn3DDebris('organic', -9.2);
+                spawn3DDebris('inorganic', -6.4);
+                spawn3DDebris('organic', -3.6);
+
+                document.getElementById('spawn-organic-btn').addEventListener('click', () => {
+                    spawn3DDebris('organic');
+                });
+                document.getElementById('spawn-inorganic-btn').addEventListener('click', () => {
+                    spawn3DDebris('inorganic');
+                });
+
+                // Auto-Stream Toggle (ON by default)
+                let autoStreamOn = true;
+                const autoStreamBtn = document.getElementById('auto-stream-btn');
+                const autoStreamText = document.getElementById('auto-stream-text');
+                const autoStreamDot = document.getElementById('auto-stream-dot');
+
+                autoStreamBtn.addEventListener('click', () => {
+                    autoStreamOn = !autoStreamOn;
+                    autoStreamText.textContent = autoStreamOn ? 'Auto-Stream: ON' : 'Auto-Stream: OFF';
+                    autoStreamDot.classList.toggle('hidden', !autoStreamOn);
+                    showToast(autoStreamOn ? 'Aliran sampah otomatis dilanjutkan' : 'Aliran sampah otomatis dijeda');
+                });
+
+                // --- 5. ORBIT CAMERA CONTROLS (Mouse Drag, Wheel Zoom, Touch & Presets) ---
+                const camState = {
+                    theta: 0.62,
+                    phi: 0.88,
+                    radius: 15.2,
+                    targetX: 0,
+                    targetY: 1.1,
+                    targetZ: 0.4
+                };
+
+                function updateCameraFromState() {
+                    const sinPhi = Math.sin(camState.phi);
+                    camera.position.set(
+                        camState.targetX + camState.radius * sinPhi * Math.sin(camState.theta),
+                        camState.targetY + camState.radius * Math.cos(camState.phi),
+                        camState.targetZ + camState.radius * sinPhi * Math.cos(camState.theta)
+                    );
+                    camera.lookAt(camState.targetX, camState.targetY, camState.targetZ);
+                }
+                updateCameraFromState();
+
+                let isDragging = false;
+                let prevX = 0;
+                let prevY = 0;
+
+                wrapper.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    prevX = e.clientX;
+                    prevY = e.clientY;
+                });
+                window.addEventListener('mouseup', () => { isDragging = false; });
+                window.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    const dx = e.clientX - prevX;
+                    const dy = e.clientY - prevY;
+                    prevX = e.clientX;
+                    prevY = e.clientY;
+
+                    camState.theta -= dx * 0.0075;
+                    camState.phi = Math.max(0.22, Math.min(1.38, camState.phi - dy * 0.0065));
+                    updateCameraFromState();
+                });
+
+                wrapper.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    camState.radius = Math.max(6.2, Math.min(24, camState.radius + e.deltaY * 0.01));
+                    updateCameraFromState();
+                }, { passive: false });
+
+                // Touch Drag Support
+                wrapper.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        isDragging = true;
+                        prevX = e.touches[0].clientX;
+                        prevY = e.touches[0].clientY;
+                    }
+                }, { passive: true });
+                wrapper.addEventListener('touchmove', (e) => {
+                    if (!isDragging || e.touches.length !== 1) return;
+                    const dx = e.touches[0].clientX - prevX;
+                    const dy = e.touches[0].clientY - prevY;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                    camState.theta -= dx * 0.008;
+                    camState.phi = Math.max(0.22, Math.min(1.38, camState.phi - dy * 0.007));
+                    updateCameraFromState();
+                }, { passive: true });
+                wrapper.addEventListener('touchend', () => { isDragging = false; });
+
+                // Camera Presets
+                const camPresets = {
+                    overview: { theta: 0.62, phi: 0.88, radius: 15.2, targetX: 0, targetY: 1.1, targetZ: 0.4 },
+                    biodrain: { theta: -0.45, phi: 0.92, radius: 9.2, targetX: -1.4, targetY: 1.4, targetZ: -1.5 },
+                    hydro: { theta: -1.32, phi: 1.05, radius: 7.4, targetX: 3.15, targetY: 1.35, targetZ: 3.25 },
+                    top: { theta: 0.01, phi: 0.16, radius: 16.8, targetX: 0, targetY: 0.5, targetZ: 0.2 }
+                };
+
+                const presetBtns = document.querySelectorAll('.cam-preset-btn');
+                presetBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        presetBtns.forEach(b => {
+                            b.className = 'cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-daylight-subtle dark:hover:bg-night-subtle transition-colors';
+                        });
+                        btn.className = 'cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-daylight-emerald text-white dark:bg-emerald-500 dark:text-slate-950 transition-colors';
+
+                        const p = camPresets[btn.dataset.cam];
+                        if (!p) return;
+                        if (hasAnime) {
+                            anime({
+                                targets: camState,
+                                ...p,
+                                duration: 750,
+                                easing: 'easeInOutCubic',
+                                update: updateCameraFromState
+                            });
+                        } else {
+                            Object.assign(camState, p);
+                            updateCameraFromState();
+                        }
+                    });
+                });
+
+                // --- 6. MAIN RENDER & ANIMATION LOOP ---
+                const clock = new THREE.Clock();
+                let autoSpawnTimer = 0;
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    const delta = clock.getDelta();
+                    const elapsed = clock.getElapsedTime();
+                    const flowFactor = currentFlowRate / 18.5;
+
+                    // Animate Water Waves
+                    for (let i = 0; i < waterPosAttr.count; i++) {
+                        const vx = waterPosAttr.getX(i);
+                        const vy = waterPosAttr.getY(i);
+                        const wave = Math.sin(vy * 1.1 + elapsed * 3.8 * flowFactor) * 0.045 * Math.min(1.6, flowFactor)
+                                   + Math.cos(vx * 1.6 + elapsed * 2.5) * 0.025;
+                        waterPosAttr.setZ(i, wave);
+                    }
+                    waterPosAttr.needsUpdate = true;
+
+                    // Spin Wooden Waterwheel Proportional to River Flow Rate
+                    wheelHub.rotation.x += 0.032 * flowFactor;
+
+                    // Pulse AI Scan Cone Opacity
+                    scanConeMat.opacity = 0.11 + Math.sin(elapsed * 4.5) * 0.04;
+
+                    // Continuous Auto-Stream Spawning
+                    if (autoStreamOn && !isNetPulling && !isBoxLifting) {
+                        autoSpawnTimer += delta * Math.max(0.75, flowFactor);
+                        if (autoSpawnTimer >= 2.1) {
+                            autoSpawnTimer = 0;
+                            const randomType = Math.random() < 0.56 ? 'organic' : 'inorganic';
+                            spawn3DDebris(randomType);
+                        }
+                    }
+
+                    // Update Floating & Trapped Debris
+                    for (let i = activeDebris.length - 1; i >= 0; i--) {
+                        const d = activeDebris[i];
+                        if (!d.trapped) {
+                            d.mesh.position.z += 0.055 * flowFactor;
+                            d.mesh.position.y = 0.36 + Math.sin(elapsed * 4.2 + d.bobPhase) * 0.04;
+                            d.mesh.rotation.y += 0.018;
+
+                            // Trigger AI Object Detection when passing under IP65 Camera
+                            if (!d.scanned && d.mesh.position.z >= -2.1) {
+                                d.scanned = true;
+                                recordAIDetection(d.type, d.name, d.confidence);
+                            }
+
+                            // Trap debris in either Diagonal Net or Right Square Box
+                            if (d.mesh.position.z >= d.trapZ) {
+                                d.trapped = true;
+                                d.mesh.position.z = d.trapZ;
+                                updateCapacityBadges();
+                            }
+                        } else if ((d.zone === 'net' && !isNetPulling) || (d.zone === 'box' && !isBoxLifting)) {
+                            // Bob & sway gently while caught in its respective screen
+                            d.mesh.position.y = 0.36 + d.trapYOffset + Math.sin(elapsed * 5.0 + d.bobPhase) * 0.035;
+                            d.mesh.position.z = d.trapZ + Math.cos(elapsed * 3.8 + d.bobPhase) * 0.03;
+                            d.mesh.rotation.z = Math.sin(elapsed * 3.2 + d.bobPhase) * 0.14;
+                        }
+                    }
+
+                    renderer.render(scene, camera);
+                }
+
+                // Responsive Resize Handler
+                function handleResize() {
+                    if (!wrapper) return;
+                    const w = wrapper.clientWidth;
+                    const h = wrapper.clientHeight;
+                    if (w > 0 && h > 0) {
+                        camera.aspect = w / h;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(w, h);
+                    }
+                }
+                window.addEventListener('resize', handleResize);
+
+                return {
+                    start: animate,
+                    updateLighting(isDark) {
+                        if (isDark) {
+                            scene.background.setHex(0x091511);
+                            scene.fog.color.setHex(0x091511);
+                            ambientLight.intensity = 0.45;
+                            dirLight.intensity = 0.65;
+                            waterMat.color.setHex(0x0369a1);
+                        } else {
+                            scene.background.setHex(0xdcf0e6);
+                            scene.fog.color.setHex(0xdcf0e6);
+                            ambientLight.intensity = 0.72;
+                            dirLight.intensity = 0.95;
+                            waterMat.color.setHex(0x0ea5e9);
+                        }
+                    }
+                };
+            }
+
+            // Start 3D Simulation on Window Load
+            window.addEventListener('load', () => {
+                scene3DRef = init3DRiverScene();
+                if (scene3DRef) {
+                    scene3DRef.start();
+                }
+                updateHydroTelemetry(18.5);
+            });
+        });
+    </script>
+</body>
+</html>
